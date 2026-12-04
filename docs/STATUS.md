@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 0 — Setup e Extração do Legado** (concluída)
-- **Pronto para iniciar a Fase 1** (aguardando definição do roadmap em `docs/ARQUITETURA.md`)
+- **Fase 00 — Setup e Extração do Legado** (100% concluída)
+- **Pronto para iniciar:** Fase 01 (`01-fundacao-servicos-base.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -12,9 +12,10 @@
 - [x] `docs/ARQUITETURA.md` criado (princípios arquiteturais e árvore de pastas do novo `src/`)
 
 ## Próximos Passos
-- [ ] Adicionar a seção de Roadmap (incluindo o nome e escopo da Fase 1) em `docs/ARQUITETURA.md`
-- [ ] Iniciar a Fase 1 conforme o roadmap definido
+- [ ] Iniciar a Fase 01 (`01-fundacao-servicos-base.md`)
+
+## Última Entrega
+- Conclusão da Fase 00 com a documentação técnica completa do legado em `docs/MESAPLUS_SPEC.md`, arquitetura base em `docs/ARQUITETURA.md` e atualização de `docs/STATUS.md`.
 
 ## Pendências e Alertas
-- `docs/ARQUITETURA.md` atualmente termina na seção `2. Árvore de Pastas do Novo src/` (linha 161) e ainda não contém a seção de Roadmap com o nome exato da Fase 1.
-- Design System (cores e visual) aguardando conclusão da arquitetura base e mocks (tokens preparatórios previstos para refinamento na Fase 09).
+- Design System (cores e visual) aguardando conclusão da arquitetura base e mocks (tokens preparatórios previstos em `src/styles/tokens.css` para refinamento na Fase 09).

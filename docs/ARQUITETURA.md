@@ -2,7 +2,7 @@
 
 Documento de referência arquitetural do **MesaPlus v2** (React.js + Vite, front-end puro hospedado na Vercel), projetado para operar inicialmente com camada de serviços mockados (`localStorage` + memória) e migrar sem refatoração de componentes para o back-end definitivo em **Node.js (Render) + MySQL + Cloudinary**.
 
-Este documento consolida as regras de negócio extraídas do legado (`MESAPLUS_SPEC.md`) e o estado atual do repositório (`STATUS.md`)[cite: 1, 2], estabelecendo os padrões obrigatórios para todas as fases de implementação.
+Este documento consolida as regras de negócio extraídas do legado (`MESAPLUS_SPEC.md`) e o estado atual do repositório (`STATUS.md`), estabelecendo os padrões obrigatórios para todas as fases de implementação.
 
 ---
 
@@ -159,3 +159,362 @@ src/
 ├── router.jsx                       # Definição declarativa de rotas com Layouts e Guards
 ├── App.jsx                          # Providers (AuthProvider, Toaster, RouterProvider)
 └── main.jsx                         # Entrypoint Vite
+```
+
+---
+
+## 3. Decisão de Bibliotecas Leves
+
+O projeto já possui `react`, `react-dom`, `react-router-dom`, `lucide-react` e `vite` instalados. Para manter o bundle enxuto e evitar acoplamento prematuro ou bibliotecas abandonadas, adotam-se as seguintes decisões:
+
+| Categoria | Decisão | Justificativa Técnica |
+| :--- | :--- | :--- |
+| **Ícones** | `lucide-react` *(já instalado)* | Conjunto leve, tree-shakeable e consistente para toda a interface. |
+| **Validação de Formulários** | `zod` + `react-hook-form` + `@hookform/resolvers` | Elimina dezenas de linhas manuais de `useState`/`errors`/`validateField` presentes no legado, centraliza regras em `src/schemas/` (garantindo consistência entre Login, Cadastro, Recuperação e Perfil) e oferece alta performance com re-renders mínimos. |
+| **Máscaras de Input** | Zero dependência externa (`src/utils/masks.js`) | As máscaras do domínio são simples e estáveis (telefone, CPF, CNPJ). Funções puras (~40 linhas) evitam conflitos com versões recentes do React e não adicionam peso ao bundle. |
+| **Notificações / Toasts** | `sonner` | Biblioteca mínima (~3 KB gzipped), acessível e declarativa (`toast.success`, `toast.error`). Substitui todos os `alert()` nativos e banners acoplados a `setTimeout(..., 2470)` do legado. |
+| **Estilização** | CSS Modules + CSS Custom Properties (`tokens.css`) | Suporte nativo no Vite sem configuração extra, escopo local automático (elimina conflitos de classes como `.home-ong-*` vs `.home-usuario-*`) e permite aplicar todo o Design System na Fase 09 apenas refinando `tokens.css` e os componentes de `src/components/ui/`. |
+| **Cliente HTTP** | `fetch` nativo encapsulado (`src/services/httpClient.js`) | Substitui o uso misto de `axios` + `fetch` do legado, remove dependência extra e padroniza headers, autenticação Bearer, timeout e parsing de erros. |
+
+Resumo de novas instalações necessárias (Fase 01):
+
+```bash
+npm install zod react-hook-form @hookform/resolvers sonner
+```
+
+---
+
+## 4. Estratégia de Unificação (Layouts, Navegação e Páginas)
+
+No legado, existiam 21 rotas, 6 navbars distintas e duplicação quase integral entre `pagesOng/` e `pagesUsuario/`, além de 3 cópias de `SobreNos` e 3 implementações isoladas de `MeuPerfil`.
+
+### 4.1 Unificação de Layouts e Navegação (6 Navbars → 3 Layouts)
+
+| Legado (`legacy-src`) | v2 (`src/layouts/`) | Responsabilidade |
+| :--- | :--- | :--- |
+| `Navbar` (Landing) | `PublicLayout` | Exibe links de âncora (`#sobre-nos`, `#problema`, `#proximos-passos`, `#beneficios`) e ações **Entrar** (`/login`) e **Cadastrar-se** (`/cadastro`). |
+| `navbarHud` + `navbarRegister` | `AuthLayout` | Header minimalista com Logo Mesa+ (`/`), título opcional da etapa e ação contextual (Entrar ou Voltar). |
+| `NavbarEmpresa` + `NavbarOng` + `NavbarUsuario` | `AppLayout` + `AppNavbar` | Barra única orientada ao `user.tipo` via `src/config/navigation.js`, incluindo indicação do perfil ativo e botão **Sair** (Logout). |
+
+**Mapa de Navegação por Perfil (`src/config/navigation.js`):**
+
+* **`empresa`:**
+  * Sobre Nós → `/app/sobre-nos`
+  * Cadastrar Alimento → `/app/empresa/alimentos/novo`
+  * Meu Perfil → `/app/perfil`
+* **`ong` e `usuario` (beneficiários):**
+  * Catálogo → `/app/catalogo`
+  * Meus Pedidos → `/app/pedidos`
+  * Favoritos → `/app/favoritos`
+  * Sobre Nós → `/app/sobre-nos`
+  * Meu Perfil → `/app/perfil`
+
+### 4.2 Mapa de Rotas Unificadas da v2
+
+| Rota v2 | Página | Layout | Acesso / Perfis Permitidos | Substitui no Legado |
+| :--- | :--- | :--- | :--- | :--- |
+| `/` | `LandingPage` | `PublicLayout` | Público | `/` |
+| `/login` | `LoginPage` | `AuthLayout` | `PublicOnlyRoute` | `/login` |
+| `/cadastro` | `HudCadastrosPage` | `AuthLayout` | `PublicOnlyRoute` | `/hudCadastros` |
+| `/cadastro/:tipo` | `CadastroPage` | `AuthLayout` | `PublicOnlyRoute` (`usuario`, `empresa`, `ong`) | `/cadastroPessoa`, `/cadastroEmpresa`, `/cadastroOng` |
+| `/recuperar-senha` | `RecuperarSenhaPage` | `AuthLayout` | Público / Híbrido (etapa de nova senha também acessível autenticado) | `/recuperarSenhaParteEmail`, `/recuperarSenhaParteCodigo`, `/recuperarNovaSenha` |
+| `/app/sobre-nos` | `SobreNosPage` | `AppLayout` | `empresa`, `ong`, `usuario` | `/sobreNosEmpresa`, `/sobreNosOng`, `/sobreNosUsuario` |
+| `/app/perfil` | `MeuPerfilPage` | `AppLayout` | `empresa`, `ong`, `usuario` | `/meuPerfilEmpresa`, `/meuPerfilOng`, `/meuPerfilUsuario` |
+| `/app/catalogo` | `CatalogoPage` | `AppLayout` | `ong`, `usuario` | `/homeOng`, `/homeUsuario` |
+| `/app/pedidos` | `MeusPedidosPage` | `AppLayout` | `ong`, `usuario` | `/meusAlimentosOng`, `/meusAlimentosUsuario` |
+| `/app/favoritos` | `FavoritosPage` | `AppLayout` | `ong`, `usuario` | `/favoritosOng`, `/favoritosUsuario` |
+| `/app/empresa/alimentos/novo` | `CadastrarAlimentoPage` | `AppLayout` | `empresa` | `/cadastrarAlimentosEmpresa` |
+| `*` | `NotFoundPage` | `PublicLayout` | Público | *(inexistente no legado)* |
+
+### 4.3 Como as Diferenças entre Perfis São Tratadas sem Duplicar Páginas
+
+* **Catálogo, Pedidos e Favoritos (`ong` vs. `usuario`):** os componentes consomem `useAuth()` e repassam `{ solicitanteTipo: user.tipo, solicitanteId: user.id }` para os serviços. Nenhuma página precisa de variantes por perfil.
+* **Meu Perfil (`empresa` vs. `ong` vs. `usuario`):**
+  * **Estrutura comum:** foto de perfil (`ImageUpload`), dados básicos (`nome`, `email`, `telefone`), ações (`Editar`, `Cancelar`, `Salvar`) e card **Alterar Senha**.
+  * **Blocos condicionais controlados por `user.tipo`:**
+    * `usuario`: exibe campo `CPF` (somente leitura, mascarado).
+    * `ong`: exibe apenas dados de contato da organização.
+    * `empresa`: exibe campo `CNPJ/MEI` (somente leitura, mascarado), campo editável `endereco` e a seção `MeusAlimentosEmpresaSection` (listagem paginada, exclusão e abertura do `AlimentoModal` com `canEdit={true}`).
+* **Pós-login (rota padrão por perfil em `DEFAULT_ROUTE_BY_ROLE`):**
+  * `empresa` → `/app/sobre-nos` (ou `/app/perfil`)
+  * `ong` e `usuario` → `/app/catalogo`
+
+---
+
+## 5. Schemas e Contratos das Entidades (Prontos para MySQL + Node.js + Cloudinary)
+
+### 5.1 Convenções Gerais de Contrato
+
+* **Formato no Front-end / JSON da API:** `camelCase` consistente em payloads e respostas. O mapeamento para colunas `snake_case` do MySQL fica documentado abaixo para o futuro back-end em Node.js (Render).
+* **Tipos de Perfil (`UserRole`):** `'usuario' | 'empresa' | 'ong'`.
+* **Documentos e Telefones:** armazenados sempre apenas com dígitos no serviço/banco (`cpf` com 11 dígitos, `cnpjMei` com 14 dígitos, `telefone` com 10 ou 11 dígitos) e formatados apenas na camada de UI.
+* **Datas:** datas civis (como validade de alimento) em `YYYY-MM-DD`; timestamps em ISO 8601 UTC (`YYYY-MM-DDTHH:mm:ss.sssZ`).
+* **Segurança:** o campo `senha` existe apenas em payloads de entrada (`POST` cadastro/login e `PUT` alteração de senha) e nunca é retornado nos objetos de sessão ou perfil (corrigindo a exposição de hash e o envio de `senha: ""` do legado).
+* **Mídia Padrão Cloudinary (`MediaAsset`):** toda imagem de perfil ou alimento usa exclusivamente o objeto abaixo (ou `null` quando não houver imagem):
+
+```js
+/**
+ * @typedef {Object} MediaAsset
+ * @property {string} url       - URL segura retornada pelo Cloudinary (ou Data URL/mock em modo local)
+ * @property {string} publicId  - Identificador único no Cloudinary para substituição/exclusão (ex: "mesaplus/alimentos/abc123")
+ */
+```
+
+*Mapeamento MySQL para mídias:* colunas `foto_url VARCHAR(500) NULL` + `foto_public_id VARCHAR(255) NULL` (em contas) e `imagem_url VARCHAR(500) NULL` + `imagem_public_id VARCHAR(255) NULL` (em alimentos), serializadas pela API Node.js como `{ url, publicId } | null`.
+
+### 5.2 Entidade `Usuario` (Pessoa Física)
+Tabela MySQL prevista: `tbl_usuarios`
+
+```js
+/**
+ * @typedef {Object} Usuario
+ * @property {number} id
+ * @property {'usuario'} tipo
+ * @property {string} nome             // VARCHAR(100) NOT NULL
+ * @property {string} email            // VARCHAR(120) NOT NULL UNIQUE
+ * @property {string} cpf              // CHAR(11) NOT NULL UNIQUE (somente dígitos)
+ * @property {string} telefone         // VARCHAR(11) NOT NULL (somente dígitos)
+ * @property {MediaAsset | null} foto  // foto_url, foto_public_id
+ * @property {string} createdAt        // TIMESTAMP
+ * @property {string} updatedAt        // TIMESTAMP
+ */
+```
+* **Payload de Cadastro (`POST /usuarios`):** `{ nome, email, senha, cpf, telefone }`
+* **Payload de Atualização (`PUT /usuarios/:id`):** `{ nome, email, telefone, foto }` *(CPF imutável; senha alterada apenas via endpoint dedicado)*
+
+### 5.3 Entidade `Empresa`
+Tabela MySQL prevista: `tbl_empresas`
+
+```js
+/**
+ * @typedef {Object} Empresa
+ * @property {number} id
+ * @property {'empresa'} tipo
+ * @property {string} nome             // VARCHAR(100) NOT NULL
+ * @property {string} email            // VARCHAR(120) NOT NULL UNIQUE
+ * @property {string} cnpjMei          // cnpj_mei CHAR(14) NOT NULL UNIQUE (somente dígitos)
+ * @property {string} telefone         // VARCHAR(11) NOT NULL (somente dígitos)
+ * @property {string} endereco         // VARCHAR(150) NOT NULL
+ * @property {MediaAsset | null} foto  // foto_url, foto_public_id
+ * @property {string} createdAt        // TIMESTAMP
+ * @property {string} updatedAt        // TIMESTAMP
+ */
+```
+* **Payload de Cadastro (`POST /empresas`):** `{ nome, email, senha, cnpjMei, telefone, endereco }`
+* **Payload de Atualização (`PUT /empresas/:id`):** `{ nome, email, telefone, endereco, foto }` *(CNPJ/MEI imutável)*
+* **Resumo embutido (`EmpresaSummary`):** `{ id, nome, endereco, foto }`
+
+### 5.4 Entidade `Ong`
+Tabela MySQL prevista: `tbl_ongs`
+
+```js
+/**
+ * @typedef {Object} Ong
+ * @property {number} id
+ * @property {'ong'} tipo
+ * @property {string} nome             // VARCHAR(100) NOT NULL
+ * @property {string} email            // VARCHAR(120) NOT NULL UNIQUE
+ * @property {string} telefone         // VARCHAR(11) NOT NULL (somente dígitos)
+ * @property {MediaAsset | null} foto  // foto_url, foto_public_id
+ * @property {string} createdAt        // TIMESTAMP
+ * @property {string} updatedAt        // TIMESTAMP
+ */
+```
+* **Payload de Cadastro (`POST /ongs`):** `{ nome, email, senha, telefone }`
+* **Payload de Atualização (`PUT /ongs/:id`):** `{ nome, email, telefone, foto }`
+
+### 5.5 Entidades Auxiliares: `Categoria` e `TipoPeso`
+Tabelas MySQL previstas: `tbl_categorias`, `tbl_tipos_peso`
+
+```js
+/**
+ * @typedef {Object} Categoria
+ * @property {number} id
+ * @property {string} nome             // VARCHAR(60) NOT NULL UNIQUE (ex: "Hortifrúti", "Padaria")
+ *
+ * @typedef {Object} TipoPeso
+ * @property {number} id
+ * @property {string} tipo             // VARCHAR(20) NOT NULL UNIQUE (ex: "kg", "g", "L", "ml", "un")
+ */
+```
+
+### 5.6 Entidade `Alimento`
+Tabelas MySQL previstas: `tbl_alimentos` + tabela associativa `tbl_alimento_categorias` (`alimento_id`, `categoria_id`)
+
+```js
+/**
+ * @typedef {'disponivel' | 'esgotado' | 'vencido' | 'inativo'} AlimentoStatus
+ *
+ * @typedef {Object} Alimento
+ * @property {number} id
+ * @property {number} empresaId                // id_empresa FK -> tbl_empresas(id)
+ * @property {EmpresaSummary} empresa          // JOIN pronto para exibição no card/modal
+ * @property {string} nome                     // VARCHAR(60) NOT NULL
+ * @property {string} descricao                // VARCHAR(500) NOT NULL
+ * @property {string} dataValidade             // data_validade DATE NOT NULL ('YYYY-MM-DD')
+ * @property {number} quantidade               // INT UNSIGNED NOT NULL (estoque disponível atual)
+ * @property {number} peso                     // DECIMAL(10,2) NOT NULL
+ * @property {number} tipoPesoId               // id_tipo_peso FK -> tbl_tipos_peso(id)
+ * @property {TipoPeso} tipoPeso               // Objeto único (corrige array tipoPeso[0] do legado)
+ * @property {Categoria[]} categorias          // Lista de categorias associadas (mínimo 1)
+ * @property {MediaAsset | null} imagem        // imagem_url, imagem_public_id
+ * @property {AlimentoStatus} status           // ENUM('disponivel','esgotado','vencido','inativo')
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+```
+* **Payload de Criação (`POST /alimentos`):** `{ nome, descricao, dataValidade, quantidade, peso, tipoPesoId, categoriaIds: number[], imagem: MediaAsset }`
+* **Payload de Edição (`PUT /alimentos/:id`):** `{ nome, descricao, dataValidade, quantidade, peso, tipoPesoId, categoriaIds?: number[], imagem?: MediaAsset }`
+* **Filtros de Listagem (`AlimentoFilters`):** `{ categoriaId?: number, empresaId?: number, dataValidadeAte?: string, busca?: string, apenasDisponiveis?: boolean, page?: number, pageSize?: number }` *(filtros combináveis com operador lógico AND)*
+
+### 5.7 Entidade Reserva / `Pedido`
+Tabela MySQL prevista: `tbl_pedidos`
+
+```js
+/**
+ * @typedef {'pendente' | 'confirmado' | 'retirado' | 'cancelado'} PedidoStatus
+ *
+ * @typedef {Object} Pedido
+ * @property {number} id
+ * @property {'usuario' | 'ong'} solicitanteTipo
+ * @property {number} solicitanteId            // id_usuario ou id_ong
+ * @property {number} alimentoId               // id_alimento FK -> tbl_alimentos(id)
+ * @property {number} empresaId                // id_empresa FK -> tbl_empresas(id)
+ * @property {number} quantidade               // INT UNSIGNED NOT NULL (> 0)
+ * @property {PedidoStatus} status             // Default: 'pendente'
+ * @property {Alimento} alimento               // Dados do alimento + empresa para renderização do card/modal
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+```
+* **Payload de Criação (`POST /pedidos`):** `{ alimentoId, quantidade }` *(o `solicitanteTipo` e `solicitanteId` são inferidos da sessão autenticada)*
+* **Regra de Consistência de Estoque:**
+  * Ao criar um pedido, valida `quantidade <= alimento.quantidade`; decrementa `alimento.quantidade` e atualiza `status` para `'esgotado'` caso atinja `0`.
+  * Ao cancelar/excluir um pedido (`DELETE /pedidos/:id`), estorna `pedido.quantidade` ao `alimento.quantidade` e restaura `status` para `'disponivel'` (se a validade ainda não expirou).
+
+### 5.8 Entidade `Favorito`
+Tabela MySQL prevista: `tbl_favoritos` com `UNIQUE (solicitante_tipo, solicitante_id, id_empresa)`
+
+```js
+/**
+ * @typedef {Object} Favorito
+ * @property {number} id
+ * @property {'usuario' | 'ong'} solicitanteTipo
+ * @property {number} solicitanteId
+ * @property {number} empresaId                // id_empresa FK -> tbl_empresas(id)
+ * @property {Empresa} empresa                 // Dados completos da empresa para card e modal
+ * @property {string} createdAt
+ */
+```
+* **Payload de Adição (`POST /favoritos`):** `{ empresaId }` *(idempotente ou retorna erro amigável `ALREADY_FAVORITED`)*
+* **Remoção (`DELETE /favoritos/:id`):** remove o vínculo pelo `id` do favorito.
+
+### 5.9 Contratos Transversais (Autenticação, Paginação e Erros)
+
+```js
+/**
+ * Resposta padrão de autenticação (POST /auth/login)
+ * @typedef {Object} AuthSession
+ * @property {string} token                    // JWT no back-end real; token simulado no mock
+ * @property {Usuario | Empresa | Ong} user    // Nunca inclui senha
+ */
+
+/**
+ * Resposta padrão paginada (GET /alimentos, /pedidos, /favoritos, /empresas/:id/alimentos)
+ * @template T
+ * @typedef {Object} PaginatedResponse
+ * @property {T[]} items
+ * @property {{ page: number, pageSize: number, totalItems: number, totalPages: number }} pagination
+ */
+
+/**
+ * Erro padronizado lançado por ambos os adaptadores (mock e http)
+ * @typedef {Object} AppErrorShape
+ * @property {string} code                     // ex: 'UNAUTHORIZED', 'VALIDATION_ERROR', 'NOT_FOUND', 'CONFLICT', 'OUT_OF_STOCK'
+ * @property {number} status                   // HTTP status (400, 401, 403, 404, 409, 422, 500)
+ * @property {string} message                  // Mensagem pronta para exibição no toast
+ * @property {Record<string, string>} [fieldErrors]
+ */
+```
+
+---
+
+## 6. Padrão da Camada `src/services/` e Alternância via `VITE_USE_MOCKS`
+
+Toda comunicação de dados segue o padrão **Facade + Adapter**. Os componentes importam apenas a facade (ex.: `alimentosService`), ignorando completamente se a origem é `localStorage` ou HTTP.
+
+### 6.1 Variáveis de Ambiente (`.env.example`)
+
+```env
+# Alterna entre adaptadores mockados (true) e API Node.js no Render (false)
+VITE_USE_MOCKS=true
+
+# Latência artificial em ms para testar estados de loading no modo mock (0 desativa)
+VITE_MOCK_DELAY_MS=300
+
+# URL base da API Node.js (utilizada quando VITE_USE_MOCKS=false)
+VITE_API_URL=http://localhost:8080/v1/mesa-plus
+```
+
+### 6.2 Leitura Centralizada (`src/config/env.js`)
+
+```js
+export const env = {
+  useMocks: import.meta.env.VITE_USE_MOCKS !== 'false',
+  mockDelayMs: Number(import.meta.env.VITE_MOCK_DELAY_MS ?? 300),
+  apiUrl: (import.meta.env.VITE_API_URL || 'http://localhost:8080/v1/mesa-plus').replace(/\/$/, ''),
+};
+```
+
+### 6.3 Exemplo do Padrão Facade (`src/services/alimentosService.js`)
+
+```js
+import { env } from '../config/env';
+import * as mockAdapter from './adapters/mock/alimentosMock';
+import * as httpAdapter from './adapters/http/alimentosHttp';
+
+const adapter = env.useMocks ? mockAdapter : httpAdapter;
+
+export const alimentosService = {
+  list: (filters) => adapter.list(filters),
+  getById: (id) => adapter.getById(id),
+  listByEmpresa: (empresaId, pagination) => adapter.listByEmpresa(empresaId, pagination),
+  create: (payload) => adapter.create(payload),
+  update: (id, payload) => adapter.update(id, payload),
+  remove: (id) => adapter.remove(id),
+};
+```
+
+### 6.4 Regras dos Adaptadores
+
+* **`mockStorage.js` (Persistência Local):**
+  * Mantém o banco mockado sob chave versionada `mesaplus_v2_db_v1` no `localStorage`, inicializado automaticamente a partir de `src/mocks/seedData.js`.
+  * Expõe helpers `readDb()`, `writeDb(nextDb)`, `nextId(collection)`, `withDelay(fn)` e `resetMockDb()` (útil para QA durante o desenvolvimento).
+  * A sessão autenticada fica isolada em `mesaplus_v2_session` (gerenciada exclusivamente por `authService` / `AuthContext`), eliminando chaves soltas no `localStorage` como `email`, `id` e `userType` do legado.
+* **`httpClient.js` (Futuro Back-end Render):**
+  * Injeta automaticamente `Authorization: Bearer <token>` a partir da sessão ativa.
+  * Converte erros de rede e respostas `!res.ok` na mesma classe `AppError` usada pelos mocks.
+  * Trata `401 Unauthorized` disparando evento de expiração de sessão para logout limpo.
+* **`mediaService.js` (Padrão Cloudinary):**
+  * Em modo mock (`mediaMock.js`): valida tipo (`image/png`, `image/jpeg`, `image/webp`) e tamanho máximo (ex.: 5 MB), gera Data URL local (com redimensionamento/compressão opcional em canvas para não estourar cota do `localStorage`) e retorna `{ url, publicId: "mesaplus/mock/<folder>/<timestamp>" }`.
+  * Em modo API real (`mediaHttp.js`): envia `FormData` para `POST ${apiUrl}/uploads/imagem` (o back-end Node.js realiza o upload autenticado no Cloudinary e devolve `{ url, publicId }`) e `DELETE ${apiUrl}/uploads/imagem/:publicId` ao remover/substituir uma mídia — mantendo segredos do Cloudinary 100% no servidor.
+
+---
+
+## 7. Roadmap de Implementação (Fases 01 a 10)
+
+Cada fase foi dimensionada para ser planejada individualmente em `docs/planos/XX-nome.md` e executada com segurança pelo agente no repositório local. O Design System e o refinamento visual ficam dedicados à Fase 09, garantindo que todas as regras de negócio, fluxos e contratos estejam estáveis antes da estilização final.
+
+| Fase | Arquivo de Plano | Escopo Principal | Critério Macro de Conclusão |
+| :--- | :--- | :--- | :--- |
+| **00** *(Concluída)* | — | Setup do projeto React + Vite, isolamento de `legacy-src/`, extração de `MESAPLUS_SPEC.md` e criação de `ARQUITETURA.md`. | Documentação base e ambiente prontos. |
+| **01** | `01-fundacao-servicos-base.md` | Instalação das libs leves (`zod`, `react-hook-form`, `@hookform/resolvers`, `sonner`), `config/env.js`, `styles/` (reset + tokens neutros), `utils/` (`masks`, `validators` CPF/CNPJ, `formatters`, `errors`), `schemas/commonSchemas.js`, `mocks/seedData.js`, `services/mockStorage.js`, `services/httpClient.js`, `services/mediaService.js` e `services/catalogoAuxService.js`. | Build verde; banco mockado populado e acessível; utilitários e upload mockado testáveis. |
+| **02** | `02-auth-context-rotas-layouts.md` | `authService` (mock + stub HTTP), `AuthContext` + `useAuth`, `ProtectedRoute`, `PublicOnlyRoute`, `config/navigation.js`, `PublicLayout`, `AuthLayout`, `AppLayout` + `AppNavbar` (com Logout), `router.jsx` completo com páginas placeholder e `NotFoundPage`, primitivos básicos em `components/ui/` (`Button`, `Input`, `Select`, `Card`, `Spinner`). | Navegação, proteção de rotas por perfil e login/logout programático validados. |
+| **03** | `03-publico-login-recuperacao.md` | `LandingPage` + `SobreNosContent` (âncoras funcionais), `LoginPage` (validação Zod unificada + toasts Sonner + redirecionamento por perfil) e `RecuperarSenhaPage` (fluxo em 3 etapas: e-mail → código mockado → nova senha com regras unificadas). | Fluxo público, login dos 3 perfis seed e recuperação de senha ponta a ponta funcionando. |
+| **04** | `04-cadastros-perfis.md` | `HudCadastrosPage` e `CadastroPage` unificada (`/cadastro/:tipo` para `usuario`, `empresa`, `ong`) com `cadastroSchemas.js`, máscaras de telefone/CPF/CNPJ, validação de dígitos verificadores e persistência no `mockStorage`. | Qualquer novo cadastro (dos 3 perfis) persiste no mock e permite login imediato. |
+| **05** | `05-gestao-alimentos-empresa.md` | `alimentosService`, `alimentoSchemas.js`, `components/ui/ImageUpload`, `AlimentoForm`, `CadastrarAlimentoPage` (exclusiva de `empresa`) e `AlimentoModal` em modo edição (`canEdit`), permitindo criar, editar e excluir alimentos com atualização reativa (sem `window.location.reload()`). | Empresa cadastra, edita e remove alimentos com foto no formato `{ url, publicId }`. |
+| **06** | `06-catalogo-filtros-empresas.md` | `empresasService`, `usePagination`, `useDebounce`, `CatalogoPage` unificada (`ong` e `usuario`), `FiltrosCatalogo` (filtros combináveis por categoria, empresa, data de validade e busca), `CarrosselEmpresas`, `EmpresaCard`, `EmpresaModal` (com detalhe lateral de alimento), `AlimentoCard` e `Pagination`. | ONG e Usuário navegam no catálogo, combinam filtros, paginam e inspecionam empresas/alimentos. |
+| **07** | `07-pedidos-e-favoritos.md` | `pedidosService`, `favoritosService`, fluxo de reserva no `AlimentoModal` (controle de quantidade + decremento de estoque + redirecionamento correto para `/app/pedidos`), `MeusPedidosPage` (listagem + cancelamento com estorno de estoque) e `FavoritosPage` (favoritar pelo `EmpresaModal`, prevenção de duplicidade e remoção). | Reservas alteram estoque em tempo real; pedidos e favoritos operam isolados por conta (`ong` e `usuario`). |
+| **08** | `08-perfil-unificado-sobre-nos.md` | `perfilService`, `perfilSchemas.js`, `MeuPerfilPage` unificada para os 3 perfis (campos específicos por role, alteração/remoção de foto via `mediaService`, seção Meus Alimentos Cadastrados na empresa, atalho seguro para alteração de senha sem sobrescrever hash) e `SobreNosPage` autenticada. | Edição de perfil, atualização da sessão em tempo real e gestão de alimentos no perfil da empresa funcionando. |
+| **09** | `09-design-system-responsividade.md` | Definição final da identidade visual em `src/styles/tokens.css` (paleta, tipografia, espaçamentos, bordas, sombras), refinamento completo de `components/ui/` (incluindo `EmptyState`, `Badge`, `Modal`, estados de foco/hover/erro), responsividade mobile/tablet/desktop em todas as telas e revisão de acessibilidade (ARIA, contraste, navegação por teclado). | Interface final polida, responsiva e coerente em todas as resoluções e perfis. |
+| **10** | `10-qa-preparacao-api-deploy-vercel.md` | Auditoria completa dos contratos `adapters/http/*` (prontidão para Node.js + MySQL + Cloudinary), checklist E2E nos 3 perfis, limpeza de logs/código morto, validação de `npm run build` e `vercel.json` (fallback SPA), documentação final de virada (`VITE_USE_MOCKS=false`) e deploy em produção na Vercel. | Aplicação publicada na Vercel sem erros de console/build e pronta para plugar o back-end no Render. |
