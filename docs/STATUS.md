@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 05 — Gestão de Alimentos (Empresa)** (100% concluída)
-- **Pronto para iniciar:** Fase 06 — Catálogo, Filtros e Empresas (`docs/planos/06-catalogo-filtros-empresas.md`)
+- **Fase 06 — Catálogo de Beneficiários, Filtros Combináveis e Empresas Parceiras** (100% concluída)
+- **Pronto para iniciar:** Fase 07 — Pedidos e Favoritos (`docs/planos/07-pedidos-e-favoritos.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -37,14 +37,20 @@
 - [x] Camada `alimentosService` (`alimentosMock` com recálculo dinâmico `dataValidade < hoje -> 'vencido'` + `alimentosHttp`)
 - [x] Componentes de domínio `AlimentoForm`, `AlimentoCard` e `AlimentoModal` (edição inline via `canEdit` sem reload)
 - [x] Páginas `MeusAlimentosEmpresaPage` (`/app/empresa/alimentos`) e `CadastrarAlimentoPage` (`/app/empresa/alimentos/novo`) conectadas ao `router.jsx`
+- [x] `useDebounce` em `src/hooks/useDebounce.js`
+- [x] `empresasService` (`empresasMock` + `empresasHttp`)
+- [x] `FiltrosCatalogo` combináveis com operador `AND` (`categoriaId`, `empresaId`, `dataValidadeAte` e `busca`)
+- [x] `CarrosselEmpresas`, `EmpresaCard` e `EmpresaModal` (com paginação interna de alimentos e painel lateral `AlimentoModal` inline)
+- [x] `CatalogoPage` (`/app/catalogo`) unificada para `ong` e `usuario` com `apenasDisponiveis: true` por padrão
+- [x] Pontos de extensão desacoplados para reserva (`AlimentoModal`) e favoritos (`EmpresaModal`) preparados para a Fase 07
 
 ## Próximos Passos
-- [ ] Iniciar a Fase 06 (`06-catalogo-filtros-empresas.md`) implementando `empresasService`, `useDebounce`, `CatalogoPage` unificada (`ong` e `usuario`), `FiltrosCatalogo` combináveis, `CarrosselEmpresas`, `EmpresaCard` e `EmpresaModal`.
+- [ ] Fase 07 (`docs/planos/07-pedidos-e-favoritos.md`) — implementar `pedidosService` e `favoritosService`, conectar os handlers de reserva (com decremento/estorno de estoque) e favoritos no catálogo/modais e construir `MeusPedidosPage` e `FavoritosPage`.
 
 ## Última Entrega
-- Concluída a Fase 05 com a gestão completa de alimentos para o perfil `empresa`, incluindo primitivos de UI (`Modal`, `Badge`, `Pagination`, `EmptyState`, `ImageUpload`), `usePagination`, `alimentoSchemas.js`, `alimentosService` (mock com validade dinâmica e HTTP), `AlimentoForm`, `AlimentoCard`, `AlimentoModal` com edição inline reativa e as páginas `/app/empresa/alimentos` e `/app/empresa/alimentos/novo`.
+- Implementados `useDebounce`, `empresasService` (mock/HTTP), `FiltrosCatalogo` combináveis (`AND`), `CarrosselEmpresas`, `EmpresaCard`, `EmpresaModal` (com paginação interna de alimentos e detalhe lateral inline) e `CatalogoPage` unificada para `ong` e `usuario` com `apenasDisponiveis: true` por padrão. `AlimentoModal` e `EmpresaModal` receberam callbacks desacoplados de reserva e favoritar prontos para a Fase 07.
 
 ## Pendências e Alertas
-- As rotas autenticadas de domínio restantes (`/app/catalogo`, `/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 06 a 08.
-- Nota para a Fase 06: `usePagination`, `Pagination`, `Modal`, `Badge`, `EmptyState`, `AlimentoCard` e `AlimentoModal` já foram entregues na Fase 05 e devem ser reutilizados/estendidos (não recriados).
+- As rotas autenticadas de domínio restantes (`/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 07 e 08.
+- Os botões **"Reservar alimento"** (`AlimentoModal`) e **"Favoritar empresa"** (`EmpresaModal`) operam com feedback informativo temporário até a conexão de `pedidosService` e `favoritosService` na Fase 07.
 - Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09.
