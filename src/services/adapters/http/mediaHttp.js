@@ -11,5 +11,5 @@ export async function uploadImage(file, options = {}) {
 }
 
 export async function removeImage(publicId) {
-  return httpClient.del(`/uploads/imagem/${encodeURIComponent(publicId)}`);
+  return httpClient.del('/uploads/imagem', { query: { publicId } });
 }

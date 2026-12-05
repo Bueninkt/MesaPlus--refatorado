@@ -3,7 +3,8 @@ import { withDelay } from '../../mockStorage';
 
 const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
-const MAX_DIMENSION_PX = 800;
+const MAX_DIMENSION_PX = 600;
+const COMPRESSION_QUALITY = 0.65;
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -21,7 +22,7 @@ function readFileAsDataUrl(file) {
   });
 }
 
-function resizeImageDataUrl(dataUrl, mimeType) {
+function resizeImageDataUrl(dataUrl) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -36,13 +37,21 @@ function resizeImageDataUrl(dataUrl, mimeType) {
 
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve(dataUrl);
+        reject(
+          new AppError({
+            code: 'IMAGE_COMPRESS_ERROR',
+            status: 500,
+            message: 'Não foi possível comprimir a imagem no navegador.',
+          })
+        );
         return;
       }
 
       ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-      const outputType = mimeType === 'image/png' ? 'image/webp' : mimeType;
-      const compressed = canvas.toDataURL(outputType, 0.75);
+      let compressed = canvas.toDataURL('image/webp', COMPRESSION_QUALITY);
+      if (!compressed.startsWith('data:image/webp')) {
+        compressed = canvas.toDataURL('image/jpeg', COMPRESSION_QUALITY);
+      }
       resolve(compressed);
     };
     img.onerror = () =>
@@ -84,7 +93,7 @@ export async function uploadImage(file, options = {}) {
     }
 
     const rawDataUrl = await readFileAsDataUrl(file);
-    const resizedUrl = await resizeImageDataUrl(rawDataUrl, file.type);
+    const resizedUrl = await resizeImageDataUrl(rawDataUrl);
 
     const folder = String(options.folder || 'geral')
       .trim()

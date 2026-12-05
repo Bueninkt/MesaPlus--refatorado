@@ -8,8 +8,7 @@ export const nomeSchema = z
   .string()
   .trim()
   .min(2, 'O nome deve ter pelo menos 2 caracteres.')
-  .max(100, 'O nome deve ter no máximo 100 caracteres.')
-  .regex(/^[A-ZÀ-ÖØ-Ý]/, 'O nome deve começar com letra maiúscula.');
+  .max(100, 'O nome deve ter no máximo 100 caracteres.');
 
 export const emailSchema = z
   .string()

@@ -1,5 +1,6 @@
 import { AppError } from '../../../utils/errors';
-import { readDb, writeDb, withDelay, SESSION_STORAGE_KEY } from '../../mockStorage';
+import { unmaskDigits } from '../../../utils/masks';
+import { nextId, readDb, writeDb, withDelay, SESSION_STORAGE_KEY } from '../../mockStorage';
 
 const RESET_CODE_TTL_MINUTES = 15;
 
@@ -68,6 +69,88 @@ export async function login(credentials) {
 
 export async function logout() {
   return withDelay(() => ({ ok: true }), 0);
+}
+
+export async function register(tipo, payload = {}) {
+  return withDelay(() => {
+    const collectionKey = COLLECTION_BY_ROLE[tipo];
+    if (!collectionKey) {
+      throw new AppError({
+        code: 'VALIDATION_ERROR',
+        status: 400,
+        message: 'Tipo de cadastro inválido.',
+      });
+    }
+
+    const nome = String(payload?.nome ?? '').trim();
+    const email = normalizeEmail(payload?.email);
+    const senha = String(payload?.senha ?? '');
+    const telefone = unmaskDigits(payload?.telefone);
+    const cpf = tipo === 'usuario' ? unmaskDigits(payload?.cpf) : undefined;
+    const cnpjMei = tipo === 'empresa' ? unmaskDigits(payload?.cnpjMei) : undefined;
+    const endereco = tipo === 'empresa' ? String(payload?.endereco ?? '').trim() : undefined;
+
+    const db = readDb();
+    const collection = db[collectionKey] || [];
+    const fieldErrors = {};
+
+    if (collection.some((item) => normalizeEmail(item.email) === email)) {
+      fieldErrors.email = 'Este e-mail já está cadastrado para este perfil.';
+    }
+
+    if (tipo === 'usuario' && collection.some((item) => unmaskDigits(item.cpf) === cpf)) {
+      fieldErrors.cpf = 'Este CPF já está cadastrado.';
+    }
+
+    if (tipo === 'empresa' && collection.some((item) => unmaskDigits(item.cnpjMei) === cnpjMei)) {
+      fieldErrors.cnpjMei = 'Este CNPJ/MEI já está cadastrado.';
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      throw new AppError({
+        code: 'CONFLICT',
+        status: 409,
+        message: 'Já existe um cadastro com os dados informados.',
+        fieldErrors,
+      });
+    }
+
+    const nowIso = new Date().toISOString();
+    const id = nextId(collection);
+
+    const baseRecord = {
+      id,
+      tipo,
+      nome,
+      email,
+      telefone,
+      foto: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    let newRecord = baseRecord;
+    if (tipo === 'usuario') {
+      newRecord = { ...baseRecord, cpf };
+    } else if (tipo === 'empresa') {
+      newRecord = { ...baseRecord, cnpjMei, endereco };
+    }
+
+    const credenciais = db.credenciais || [];
+    const credencialId = nextId(credenciais);
+    const nextCredenciais = [
+      ...credenciais,
+      { id: credencialId, role: tipo, userId: id, email, senha },
+    ];
+
+    writeDb({
+      ...db,
+      [collectionKey]: [...collection, newRecord],
+      credenciais: nextCredenciais,
+    });
+
+    return structuredClone(newRecord);
+  });
 }
 
 /* ------------------------------------------------------------------ */

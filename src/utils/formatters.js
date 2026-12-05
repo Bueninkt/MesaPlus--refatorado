@@ -3,9 +3,7 @@ const STATUS_LABELS = {
   esgotado: 'Esgotado',
   vencido: 'Vencido',
   inativo: 'Inativo',
-  pendente: 'Pendente',
-  confirmado: 'Confirmado',
-  retirado: 'Retirado',
+  reservado: 'Reservado',
   cancelado: 'Cancelado',
 };
 

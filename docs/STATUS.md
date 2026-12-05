@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 03 — Público, Login e Recuperação de Senha** (100% concluída)
-- **Pronto para iniciar:** Fase 04 (`04-cadastros-perfis.md`)
+- **Fase 04 — Cadastros de Perfis** (100% concluída)
+- **Pronto para iniciar:** Fase 05 — Gestão de Alimentos da Empresa (`docs/planos/05-gestao-alimentos-empresa.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -26,13 +26,21 @@
 - [x] Métodos de recuperação de senha (`requestPasswordReset`, `verifyResetCode`, `resetPassword`) integrados em `authService` (`authMock.js` + `authHttp.js`) com persistência no `mockStorage`
 - [x] `LoginPage` com React Hook Form + Zod, toasts `sonner` e redirecionamento automático por perfil (`empresa`, `ong`, `usuario`)
 - [x] `RecuperarSenhaPage` unificada em 3 etapas com suporte a entrada autenticada direta na etapa de nova senha
+- [x] Revisão `v1.1` do `docs/ARQUITETURA.md` e sincronização base pré-Fase 04: rota `/app/empresa/alimentos` (`MeusAlimentosEmpresaPage` placeholder) como home pós-login da empresa, `nomeSchema` sem trava de inicial maiúscula, `DELETE /uploads/imagem?publicId=...` em `mediaHttp.js`, compressão obrigatória (`600px` / `0.65`) em `mediaMock.js` e status de `Pedido` simplificados para `'reservado' | 'cancelado'` em `seedData.js` e `formatters.js`
+- [x] Componente reutilizável `PasswordInput` com toggle de visibilidade e feedback de critérios em tempo real
+- [x] Schemas de cadastro em `src/schemas/cadastroSchemas.js` reutilizando `commonSchemas` (`nomeSchema`, `senhaSchema`, CPF/CNPJ com dígitos verificadores) e `getPasswordCriteria`
+- [x] Método `register(tipo, payload)` em `authService`, `authMock` (com unicidade por `tipo + email`, `cpf` e `cnpjMei`, `AppError 409` e `fieldErrors`) e `authHttp`
+- [x] `HudCadastrosPage` (`/cadastro`) e `CadastroPage` unificada (`/cadastro/:tipo` para `usuario`, `empresa` e `ong`) conectadas ao `router.jsx`
+- [x] Validação ponta a ponta dos três cadastros, checagem de conflitos e login imediato das contas criadas
 
 ## Próximos Passos
-- [ ] Iniciar a Fase 04 (`04-cadastros-perfis.md`) — implementar `HudCadastrosPage`, `CadastroPage` unificada (`/cadastro/:tipo` para `usuario`, `empresa`, `ong`), `cadastroSchemas.js` com máscaras e validação de dígitos verificadores de CPF/CNPJ, e persistência de novos cadastros no `mockStorage`.
+- [ ] Iniciar a Fase 05 (`05-gestao-alimentos-empresa.md`) para implementar `alimentosService` (com recálculo dinâmico de validade vencida), `alimentoSchemas.js`, `ImageUpload`, `AlimentoForm`, `MeusAlimentosEmpresaPage`, `CadastrarAlimentoPage` e `AlimentoModal` em modo edição (`canEdit={true}`).
 
 ## Última Entrega
-- Conclusão da Fase 03 com a implementação da `LandingPage` + `SobreNosContent`, `authSchemas.js`, extensão de recuperação de senha no `authService` (`authMock.js` e `authHttp.js`), `LoginPage` completa com validação Zod e redirecionamento por perfil, e `RecuperarSenhaPage` em 3 etapas com suporte híbrido para usuários autenticados.
+- Criados/aprimorados `PasswordInput` (com checklist de critérios em tempo real), `src/schemas/cadastroSchemas.js`, `HudCadastrosPage` e `CadastroPage` unificada em `src/pages/auth/`.
+- Implementado `authService.register` nos adaptadores `authMock.js` e `authHttp.js` com normalização, validação real de CPF/CNPJ e garantia de unicidade por perfil (`tipo + email`) e documento (`cpf`/`cnpjMei`).
+- Rotas `/cadastro` e `/cadastro/:tipo` validadas em `src/router.jsx`, pré-preenchimento pós-cadastro integrado em `LoginPage.jsx` e validação ponta a ponta concluída no navegador e via `npm run build`.
 
 ## Pendências e Alertas
-- Design System (cores e visual) aguardando conclusão da arquitetura base e mocks (refinamento de `src/styles/tokens.css` previsto para a Fase 09).
-- As páginas das Fases 04 a 08 (`HudCadastrosPage`, `CadastroPage` e páginas em `src/pages/app/`) seguem em estado placeholder até suas respectivas fases.
+- As rotas autenticadas de domínio (`/app/empresa/alimentos`, `/app/catalogo`, `/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 05 a 08.
+- Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09.

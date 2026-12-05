@@ -1,4 +1,11 @@
+import { AppError } from '../../../utils/errors';
 import { httpClient } from '../../httpClient';
+
+const REGISTER_ENDPOINT_BY_TIPO = {
+  usuario: '/usuarios',
+  empresa: '/empresas',
+  ong: '/ongs',
+};
 
 function normalizeRole(tipo) {
   return tipo === 'pessoa' ? 'usuario' : tipo;
@@ -17,6 +24,20 @@ export async function logout() {
   } catch {
     return { ok: true };
   }
+}
+
+export async function register(tipo, payload = {}) {
+  const endpoint = REGISTER_ENDPOINT_BY_TIPO[tipo];
+  if (!endpoint) {
+    throw new AppError({
+      code: 'VALIDATION_ERROR',
+      status: 400,
+      message: 'Tipo de cadastro inválido.',
+    });
+  }
+
+  const { confirmarSenha: _ignored, ...body } = payload;
+  return httpClient.post(endpoint, body);
 }
 
 /**

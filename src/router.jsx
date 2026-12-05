@@ -8,6 +8,7 @@ import { CadastrarAlimentoPage } from './pages/app/CadastrarAlimentoPage/Cadastr
 import { CatalogoPage } from './pages/app/CatalogoPage/CatalogoPage';
 import { FavoritosPage } from './pages/app/FavoritosPage/FavoritosPage';
 import { MeuPerfilPage } from './pages/app/MeuPerfilPage/MeuPerfilPage';
+import { MeusAlimentosEmpresaPage } from './pages/app/MeusAlimentosEmpresaPage/MeusAlimentosEmpresaPage';
 import { MeusPedidosPage } from './pages/app/MeusPedidosPage/MeusPedidosPage';
 import { SobreNosPage } from './pages/app/SobreNosPage/SobreNosPage';
 import { CadastroPage } from './pages/auth/CadastroPage/CadastroPage';
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
           {
             element: <ProtectedRoute allowedRoles={['empresa']} />,
             children: [
+              { path: '/app/empresa/alimentos', element: <MeusAlimentosEmpresaPage /> },
               { path: '/app/empresa/alimentos/novo', element: <CadastrarAlimentoPage /> },
             ],
           },

@@ -12,7 +12,7 @@ export const ROLE_LABELS = {
 };
 
 export const DEFAULT_ROUTE_BY_ROLE = {
-  empresa: '/app/sobre-nos',
+  empresa: '/app/empresa/alimentos',
   ong: '/app/catalogo',
   usuario: '/app/catalogo',
 };
@@ -27,8 +27,9 @@ const BENEFICIARIO_NAV_ITEMS = [
 
 export const NAV_ITEMS_BY_ROLE = {
   empresa: [
-    { label: 'Sobre Nós', to: '/app/sobre-nos' },
+    { label: 'Meus Alimentos', to: '/app/empresa/alimentos' },
     { label: 'Cadastrar Alimento', to: '/app/empresa/alimentos/novo' },
+    { label: 'Sobre Nós', to: '/app/sobre-nos' },
     { label: 'Meu Perfil', to: '/app/perfil' },
   ],
   ong: BENEFICIARIO_NAV_ITEMS,

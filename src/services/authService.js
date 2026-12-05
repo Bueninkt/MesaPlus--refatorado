@@ -58,6 +58,17 @@ export const authService = {
     }
   },
 
+  /**
+   * Cadastra uma nova conta no perfil informado e retorna a entidade sem o campo senha.
+   * @param {'usuario' | 'empresa' | 'ong'} tipo
+   * @param {Object} payload
+   * @returns {Promise<Object>}
+   */
+  async register(tipo, payload) {
+    const created = await adapter.register(tipo, payload);
+    return sanitizeUser(created);
+  },
+
   getSession() {
     if (!isStorageAvailable()) return null;
 

@@ -17,19 +17,25 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const registeredTipo = USER_ROLES.includes(location.state?.registeredTipo)
+    ? location.state.registeredTipo
+    : '';
+  const registeredEmail =
+    typeof location.state?.registeredEmail === 'string' ? location.state.registeredEmail : '';
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
-    defaultValues: { tipo: '', email: '', senha: '' },
+    defaultValues: { tipo: registeredTipo, email: registeredEmail, senha: '' },
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
 
   useEffect(() => {
-    if (location.state?.justRegistered) {
+    if (location.state?.justRegistered && !location.state?.registeredEmail) {
       toast.info('Cadastro concluído! Entre com seu e-mail e senha para acessar.', {
         id: 'login-just-registered',
       });
