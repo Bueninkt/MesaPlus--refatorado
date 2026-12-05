@@ -81,6 +81,13 @@
   font-size: var(--text-sm);
 }
 
+.userAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
 .userName {
   font-weight: 600;
   color: var(--color-text);

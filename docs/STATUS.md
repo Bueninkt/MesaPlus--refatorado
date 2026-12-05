@@ -1,8 +1,8 @@
-# Status do Projeto — MesaPlus v2
+﻿# Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 07 — Pedidos e Favoritos** (100% concluída)
-- **Pronto para iniciar:** Fase 08 — Perfil Unificado e Sobre Nós (`08-perfil-unificado-sobre-nos.md`)
+- **Fase 08 — Perfil Unificado e Sobre Nós** (100% concluída)
+- **Pronto para iniciar:** Fase 09 — Design System e Responsividade (`09-design-system-responsividade.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -47,13 +47,17 @@
 - [x] `favoritosService` (mock + http) com prevenção de duplicidade (`ALREADY_FAVORITED`) e isolamento por conta
 - [x] Integração de reserva no `AlimentoModal` e ação de favoritar/desfavoritar no `EmpresaModal`
 - [x] Páginas unificadas `MeusPedidosPage` (`/app/pedidos`) e `FavoritosPage` (`/app/favoritos`) para `ong` e `usuario`
+- [x] `src/schemas/perfilSchemas.js` (validação cadastral por role reutilizando `commonSchemas.js`, sem senha e sem travas legadas)
+- [x] `src/services/perfilService.js`, `src/services/adapters/mock/perfilMock.js` e `src/services/adapters/http/perfilHttp.js` (unicidade de e-mail por perfil e tráfego sem senha)
+- [x] `src/pages/app/MeuPerfilPage/` (perfil unificado para `usuario`, `empresa` e `ong`, `ImageUpload`/`mediaService`, sincronização via `AuthContext.updateUser` e atalho para `/recuperar-senha`)
+- [x] `src/pages/app/SobreNosPage/` (página autenticada reutilizando `SobreNosContent`)
+- [x] Integração final de `/app/perfil` e `/app/sobre-nos` em `src/router.jsx`; avatar da sessão exibido na `AppNavbar`
 
 ## Próximos Passos
-- [ ] Iniciar a **Fase 08 (`08-perfil-unificado-sobre-nos.md`)** para implementar `perfilService`, `perfilSchemas.js`, `MeuPerfilPage` (dados cadastrais unificados para os 3 perfis com foto via `mediaService` e atalho para troca de senha) e `SobreNosPage` autenticada.
+- [ ] Iniciar a **Fase 09 — Design System e Responsividade** (`docs/planos/09-design-system-responsividade.md`): paleta, tipografia e tokens em `src/styles/tokens.css`, refino de `src/components/ui/`, responsividade, acessibilidade e higiene de assets.
 
 ## Última Entrega
-- Implementados `pedidosService` e `favoritosService` (adaptadores `mock` e `http`), integradas as ações de reserva com controle estrito de estoque no `AlimentoModal` e de favoritar no `EmpresaModal`, e entregues as páginas unificadas `MeusPedidosPage` (`/app/pedidos`) e `FavoritosPage` (`/app/favoritos`) com paginação ajustável pós-remoção e tratamento explícito de erros.
+- Implementados `perfilSchemas.js` e `perfilService` (mock + HTTP, unicidade de e-mail por perfil, sem tráfego de senha). Placeholders substituídos por `MeuPerfilPage` (blocos por role, foto via `mediaService`, `updateUser` imediato com persistência após F5, atalho para `/recuperar-senha` direto na etapa de nova senha) e `SobreNosPage`. Build verde e QA no navegador nos 3 perfis aprovado.
 
 ## Pendências e Alertas
-- As rotas autenticadas `/app/perfil` e `/app/sobre-nos` seguem como placeholders para a Fase 08.
-- Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09, seguido de auditoria final e deploy na Fase 10.
+- Design System, responsividade e higiene de assets: Fase 09. Auditoria de `adapters/http/*`, QA E2E e deploy na Vercel: Fase 10.

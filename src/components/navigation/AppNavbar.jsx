@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import logoMesaPlus from '../../assets/images/logo-mesaplus.svg';
+import placeholderAvatar from '../../assets/images/placeholder-avatar.svg';
 import { DEFAULT_ROUTE_BY_ROLE, NAV_ITEMS_BY_ROLE, ROLE_LABELS } from '../../config/navigation';
 import { useAuth } from '../../hooks/useAuth';
 import styles from './AppNavbar.module.css';
@@ -47,6 +48,11 @@ export function AppNavbar() {
         <div className={styles.actions}>
           {user && (
             <div className={styles.userBadge} title={user.email}>
+              <img
+                src={user.foto?.url || placeholderAvatar}
+                alt=""
+                className={styles.userAvatar}
+              />
               <span className={styles.userName}>{user.nome}</span>
               <span className={styles.roleTag}>{roleLabel}</span>
             </div>
