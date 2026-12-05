@@ -45,7 +45,7 @@ export function CatalogoPage() {
   const [selectedAlimentoId, setSelectedAlimentoId] = useState(null);
   const [selectedEmpresaId, setSelectedEmpresaId] = useState(null);
 
-  const { page, pageSize, totalPages, setPage, resetPage } = usePagination({
+  const { page, pageSize, totalPages, setPage, resetPage, clampPage } = usePagination({
     totalItems,
     pageSize: PAGE_SIZE,
     initialPage: 1,
@@ -131,6 +131,16 @@ export function CatalogoPage() {
       active = false;
     };
   }, [fetchAlimentos]);
+
+  const handleReserveSuccess = useCallback(async () => {
+    const response = await fetchAlimentos();
+    if (response) {
+      const nextTotal = response.pagination?.totalItems ?? 0;
+      setAlimentos(response.items || []);
+      setTotalItems(nextTotal);
+      clampPage(nextTotal);
+    }
+  }, [fetchAlimentos, clampPage]);
 
   function handleFiltersChange(nextFilters) {
     setFilters(nextFilters);
@@ -265,12 +275,14 @@ export function CatalogoPage() {
         isOpen={Boolean(selectedAlimentoId)}
         alimentoId={selectedAlimentoId}
         showReserveAction
+        onReserveSuccess={handleReserveSuccess}
         onClose={() => setSelectedAlimentoId(null)}
       />
 
       <EmpresaModal
         isOpen={Boolean(selectedEmpresaId)}
         empresaId={selectedEmpresaId}
+        onReserveSuccess={handleReserveSuccess}
         onClose={() => setSelectedEmpresaId(null)}
       />
     </section>

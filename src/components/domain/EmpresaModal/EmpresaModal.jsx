@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Building2, FileText, Heart, MapPin, PackageOpen, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import placeholderAvatar from '../../../assets/images/placeholder-avatar.svg';
+import { useAuth } from '../../../hooks/useAuth';
 import { usePagination } from '../../../hooks/usePagination';
 import { alimentosService } from '../../../services/alimentosService';
 import { empresasService } from '../../../services/empresasService';
+import { favoritosService } from '../../../services/favoritosService';
 import { maskCNPJ, maskPhone } from '../../../utils/masks';
 import { Button, EmptyState, Modal, Pagination, Spinner } from '../../ui';
 import { AlimentoCard } from '../AlimentoCard/AlimentoCard';
@@ -18,12 +20,14 @@ export function EmpresaModal({
   empresaId,
   onClose,
   ocultarFavorito = false,
-  isFavorited = false,
-  isFavoriting = false,
   onToggleFavorite,
+  onFavoriteChange,
   onReserveAlimento,
   isReservingAlimento = false,
+  onReserveSuccess,
 }) {
+  const { user } = useAuth();
+
   const [empresa, setEmpresa] = useState(null);
   const [isLoadingEmpresa, setIsLoadingEmpresa] = useState(false);
   const [empresaError, setEmpresaError] = useState('');
@@ -33,9 +37,17 @@ export function EmpresaModal({
   const [isLoadingAlimentos, setIsLoadingAlimentos] = useState(false);
   const [alimentosError, setAlimentosError] = useState('');
 
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favoritoId, setFavoritoId] = useState(null);
+  const [isCheckingFavorite, setIsCheckingFavorite] = useState(false);
+  const [isMutatingFavorite, setIsMutatingFavorite] = useState(false);
+
   const [selectedAlimentoId, setSelectedAlimentoId] = useState(null);
 
-  const { page, pageSize, totalPages, setPage, resetPage } = usePagination({
+  const isBeneficiario = user?.tipo === 'ong' || user?.tipo === 'usuario';
+  const canShowFavorite = !ocultarFavorito && isBeneficiario;
+
+  const { page, pageSize, totalPages, setPage, resetPage, clampPage } = usePagination({
     totalItems: totalAlimentos,
     pageSize: EMPRESA_ALIMENTOS_PAGE_SIZE,
     initialPage: 1,
@@ -46,6 +58,43 @@ export function EmpresaModal({
     resetPage();
     setSelectedAlimentoId(null);
   }, [isOpen, empresaId, resetPage]);
+
+  // Verifica estado inicial de favorito ao abrir para perfis beneficiários
+  useEffect(() => {
+    if (!isOpen || !empresaId || !canShowFavorite) {
+      setIsFavorited(false);
+      setFavoritoId(null);
+      setIsCheckingFavorite(false);
+      return undefined;
+    }
+
+    let active = true;
+
+    async function verifyFavoriteStatus() {
+      setIsCheckingFavorite(true);
+      try {
+        const status = await favoritosService.check(empresaId);
+        if (active) {
+          setIsFavorited(Boolean(status?.favorited));
+          setFavoritoId(status?.favoritoId ?? null);
+        }
+      } catch {
+        if (active) {
+          setIsFavorited(false);
+          setFavoritoId(null);
+        }
+      } finally {
+        if (active) {
+          setIsCheckingFavorite(false);
+        }
+      }
+    }
+
+    verifyFavoriteStatus();
+    return () => {
+      active = false;
+    };
+  }, [isOpen, empresaId, canShowFavorite]);
 
   // Carrega detalhes da empresa
   useEffect(() => {
@@ -84,6 +133,33 @@ export function EmpresaModal({
     };
   }, [isOpen, empresaId]);
 
+  const loadEmpresaAlimentos = useCallback(
+    async (targetPage = page) => {
+      if (!empresaId) return null;
+
+      setIsLoadingAlimentos(true);
+      setAlimentosError('');
+
+      try {
+        const response = await alimentosService.listByEmpresa(empresaId, {
+          page: targetPage,
+          pageSize,
+          apenasDisponiveis: true,
+        });
+        return response;
+      } catch (err) {
+        const message =
+          err?.message || 'Não foi possível carregar os alimentos disponíveis desta empresa.';
+        setAlimentosError(message);
+        toast.error(message);
+        return null;
+      } finally {
+        setIsLoadingAlimentos(false);
+      }
+    },
+    [empresaId, page, pageSize]
+  );
+
   // Carrega alimentos disponíveis da empresa (paginação interna de 2 por página)
   useEffect(() => {
     if (!isOpen || !empresaId) {
@@ -92,39 +168,19 @@ export function EmpresaModal({
 
     let active = true;
 
-    async function fetchAlimentos() {
-      setIsLoadingAlimentos(true);
-      setAlimentosError('');
-
-      try {
-        const response = await alimentosService.listByEmpresa(empresaId, {
-          page,
-          pageSize,
-          apenasDisponiveis: true,
-        });
-        if (active) {
-          setAlimentos(response.items || []);
-          setTotalAlimentos(response.pagination?.totalItems ?? 0);
-        }
-      } catch (err) {
-        if (active) {
-          const message =
-            err?.message || 'Não foi possível carregar os alimentos disponíveis desta empresa.';
-          setAlimentosError(message);
-          toast.error(message);
-        }
-      } finally {
-        if (active) {
-          setIsLoadingAlimentos(false);
-        }
+    async function run() {
+      const response = await loadEmpresaAlimentos(page);
+      if (active && response) {
+        setAlimentos(response.items || []);
+        setTotalAlimentos(response.pagination?.totalItems ?? 0);
       }
     }
 
-    fetchAlimentos();
+    run();
     return () => {
       active = false;
     };
-  }, [isOpen, empresaId, page, pageSize]);
+  }, [isOpen, empresaId, page, loadEmpresaAlimentos]);
 
   function handleImageError(event) {
     if (event.currentTarget.src !== placeholderAvatar) {
@@ -133,18 +189,80 @@ export function EmpresaModal({
   }
 
   async function handleFavoriteClick() {
-    if (!empresa) return;
+    if (!empresa || isMutatingFavorite || isCheckingFavorite) return;
 
     if (typeof onToggleFavorite === 'function') {
       await onToggleFavorite(empresa);
       return;
     }
 
-    toast.info('Os favoritos serão ativados na próxima etapa.');
+    setIsMutatingFavorite(true);
+    try {
+      if (!isFavorited) {
+        const created = await favoritosService.add({ empresaId: empresa.id });
+        setIsFavorited(true);
+        setFavoritoId(created?.id ?? null);
+        toast.success('Empresa adicionada aos favoritos!');
+        onFavoriteChange?.({
+          empresaId: empresa.id,
+          favorited: true,
+          favoritoId: created?.id ?? null,
+        });
+      } else {
+        let targetFavoritoId = favoritoId;
+        if (!targetFavoritoId) {
+          const checkRes = await favoritosService.check(empresa.id);
+          targetFavoritoId = checkRes?.favoritoId ?? null;
+        }
+
+        if (targetFavoritoId) {
+          await favoritosService.remove(targetFavoritoId);
+        }
+
+        setIsFavorited(false);
+        setFavoritoId(null);
+        toast.success('Empresa removida dos favoritos.');
+        onFavoriteChange?.({
+          empresaId: empresa.id,
+          favorited: false,
+          favoritoId: null,
+        });
+      }
+    } catch (err) {
+      if (err?.code === 'ALREADY_FAVORITED') {
+        setIsFavorited(true);
+        try {
+          const synced = await favoritosService.check(empresa.id);
+          setFavoritoId(synced?.favoritoId ?? null);
+        } catch {
+          // Mantém estado visual favoritado mesmo se rechecagem falhar
+        }
+        toast.info(err.message || 'Esta empresa já está nos seus favoritos.');
+      } else {
+        toast.error(err?.message || 'Não foi possível atualizar os favoritos.');
+      }
+    } finally {
+      setIsMutatingFavorite(false);
+    }
+  }
+
+  async function handleInlineReserveSuccess(novoPedido) {
+    setSelectedAlimentoId(null);
+    onReserveSuccess?.(novoPedido);
+
+    const response = await loadEmpresaAlimentos(page);
+    if (response) {
+      const nextTotal = response.pagination?.totalItems ?? 0;
+      setAlimentos(response.items || []);
+      setTotalAlimentos(nextTotal);
+      clampPage(nextTotal);
+    }
+
+    onClose?.();
   }
 
   function handleClose() {
-    if (isFavoriting || isReservingAlimento) return;
+    if (isMutatingFavorite || isReservingAlimento) return;
     setSelectedAlimentoId(null);
     onClose?.();
   }
@@ -201,13 +319,16 @@ export function EmpresaModal({
                 </div>
               </div>
 
-              {!ocultarFavorito && (
+              {canShowFavorite && (
                 <Button
                   type="button"
                   variant={isFavorited ? 'primary' : 'outline'}
                   size="sm"
                   onClick={handleFavoriteClick}
-                  isLoading={isFavoriting}
+                  disabled={isCheckingFavorite}
+                  isLoading={isMutatingFavorite}
+                  aria-pressed={isFavorited}
+                  title={isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                 >
                   <Heart
                     size={15}
@@ -313,6 +434,7 @@ export function EmpresaModal({
                 showReserveAction
                 onReserve={onReserveAlimento}
                 isReserving={isReservingAlimento}
+                onReserveSuccess={handleInlineReserveSuccess}
                 onClose={() => setSelectedAlimentoId(null)}
               />
             </div>

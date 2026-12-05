@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 06 — Catálogo de Beneficiários, Filtros Combináveis e Empresas Parceiras** (100% concluída)
-- **Pronto para iniciar:** Fase 07 — Pedidos e Favoritos (`docs/planos/07-pedidos-e-favoritos.md`)
+- **Fase 07 — Pedidos e Favoritos** (100% concluída)
+- **Pronto para iniciar:** Fase 08 — Perfil Unificado e Sobre Nós (`08-perfil-unificado-sobre-nos.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -43,14 +43,17 @@
 - [x] `CarrosselEmpresas`, `EmpresaCard` e `EmpresaModal` (com paginação interna de alimentos e painel lateral `AlimentoModal` inline)
 - [x] `CatalogoPage` (`/app/catalogo`) unificada para `ong` e `usuario` com `apenasDisponiveis: true` por padrão
 - [x] Pontos de extensão desacoplados para reserva (`AlimentoModal`) e favoritos (`EmpresaModal`) preparados para a Fase 07
+- [x] `pedidosService` (mock + http) com decremento/esgotamento atômico na criação (`'reservado'`) e estorno/reabertura condicional no cancelamento (`'cancelado'`)
+- [x] `favoritosService` (mock + http) com prevenção de duplicidade (`ALREADY_FAVORITED`) e isolamento por conta
+- [x] Integração de reserva no `AlimentoModal` e ação de favoritar/desfavoritar no `EmpresaModal`
+- [x] Páginas unificadas `MeusPedidosPage` (`/app/pedidos`) e `FavoritosPage` (`/app/favoritos`) para `ong` e `usuario`
 
 ## Próximos Passos
-- [ ] Fase 07 (`docs/planos/07-pedidos-e-favoritos.md`) — implementar `pedidosService` e `favoritosService`, conectar os handlers de reserva (com decremento/estorno de estoque) e favoritos no catálogo/modais e construir `MeusPedidosPage` e `FavoritosPage`.
+- [ ] Iniciar a **Fase 08 (`08-perfil-unificado-sobre-nos.md`)** para implementar `perfilService`, `perfilSchemas.js`, `MeuPerfilPage` (dados cadastrais unificados para os 3 perfis com foto via `mediaService` e atalho para troca de senha) e `SobreNosPage` autenticada.
 
 ## Última Entrega
-- Implementados `useDebounce`, `empresasService` (mock/HTTP), `FiltrosCatalogo` combináveis (`AND`), `CarrosselEmpresas`, `EmpresaCard`, `EmpresaModal` (com paginação interna de alimentos e detalhe lateral inline) e `CatalogoPage` unificada para `ong` e `usuario` com `apenasDisponiveis: true` por padrão. `AlimentoModal` e `EmpresaModal` receberam callbacks desacoplados de reserva e favoritar prontos para a Fase 07.
+- Implementados `pedidosService` e `favoritosService` (adaptadores `mock` e `http`), integradas as ações de reserva com controle estrito de estoque no `AlimentoModal` e de favoritar no `EmpresaModal`, e entregues as páginas unificadas `MeusPedidosPage` (`/app/pedidos`) e `FavoritosPage` (`/app/favoritos`) com paginação ajustável pós-remoção e tratamento explícito de erros.
 
 ## Pendências e Alertas
-- As rotas autenticadas de domínio restantes (`/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 07 e 08.
-- Os botões **"Reservar alimento"** (`AlimentoModal`) e **"Favoritar empresa"** (`EmpresaModal`) operam com feedback informativo temporário até a conexão de `pedidosService` e `favoritosService` na Fase 07.
-- Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09.
+- As rotas autenticadas `/app/perfil` e `/app/sobre-nos` seguem como placeholders para a Fase 08.
+- Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09, seguido de auditoria final e deploy na Fase 10.

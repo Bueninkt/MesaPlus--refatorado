@@ -240,6 +240,17 @@ export function createSeedData() {
       createdAt: nowIso,
       updatedAt: nowIso,
     },
+    {
+      id: 3,
+      solicitanteTipo: 'usuario',
+      solicitanteId: 2,
+      alimentoId: 6,
+      empresaId: 1,
+      quantidade: 2,
+      status: 'reservado',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
   ];
 
   const favoritos = [

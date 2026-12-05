@@ -1,4 +1,4 @@
-import { Calendar, Eye, Package, Scale, Store, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Eye, Package, Scale, Store, Trash2 } from 'lucide-react';
 import placeholderAlimento from '../../../assets/images/placeholder-alimento.svg';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
 import { Badge, Button, Card } from '../../ui';
@@ -12,6 +12,8 @@ export function getAlimentoStatusVariant(status) {
       return 'warning';
     case 'vencido':
       return 'danger';
+    case 'reservado':
+      return 'info';
     case 'inativo':
     default:
       return 'neutral';
@@ -20,14 +22,22 @@ export function getAlimentoStatusVariant(status) {
 
 export function AlimentoCard({
   alimento,
+  pedido = null,
   variant = 'empresa',
   onSelect,
   onDelete,
+  onCancel,
+  isCanceling = false,
   footerSlot,
 }) {
-  if (!alimento) return null;
+  const targetAlimento = alimento || pedido?.alimento;
+  if (!targetAlimento) return null;
 
-  const imageSrc = alimento.imagem?.url || placeholderAlimento;
+  const isPedido = variant === 'pedido';
+  const imageSrc = targetAlimento.imagem?.url || placeholderAlimento;
+
+  const badgeStatus = isPedido ? pedido?.status || 'reservado' : targetAlimento.status;
+  const badgeVariant = isPedido ? 'info' : getAlimentoStatusVariant(targetAlimento.status);
 
   function handleImageError(event) {
     if (event.currentTarget.src !== placeholderAlimento) {
@@ -36,12 +46,17 @@ export function AlimentoCard({
   }
 
   function handleCardClick() {
-    onSelect?.(alimento);
+    onSelect?.(isPedido && pedido ? pedido : targetAlimento);
   }
 
   function handleDeleteClick(event) {
     event.stopPropagation();
-    onDelete?.(alimento);
+    onDelete?.(targetAlimento);
+  }
+
+  function handleCancelClick(event) {
+    event.stopPropagation();
+    onCancel?.(pedido || targetAlimento);
   }
 
   return (
@@ -57,36 +72,34 @@ export function AlimentoCard({
           }
         }}
         className={styles.clickableArea}
-        aria-label={`Abrir detalhes de ${alimento.nome}`}
+        aria-label={`Abrir detalhes de ${targetAlimento.nome}`}
       >
         <div className={styles.imageWrapper}>
           <img
             src={imageSrc}
-            alt={alimento.nome}
+            alt={targetAlimento.nome}
             onError={handleImageError}
             className={styles.image}
           />
           <div className={styles.statusOverlay}>
-            <Badge variant={getAlimentoStatusVariant(alimento.status)}>
-              {formatStatus(alimento.status)}
-            </Badge>
+            <Badge variant={badgeVariant}>{formatStatus(badgeStatus)}</Badge>
           </div>
         </div>
 
         <div className={styles.content}>
           <div className={styles.titleBlock}>
-            <h3 className={styles.title}>{alimento.nome}</h3>
-            {variant === 'catalogo' && alimento.empresa?.nome && (
+            <h3 className={styles.title}>{targetAlimento.nome}</h3>
+            {(variant === 'catalogo' || isPedido) && targetAlimento.empresa?.nome && (
               <p className={styles.companyName}>
                 <Store size={14} aria-hidden="true" />
-                <span>{alimento.empresa.nome}</span>
+                <span>{targetAlimento.empresa.nome}</span>
               </p>
             )}
           </div>
 
-          {Array.isArray(alimento.categorias) && alimento.categorias.length > 0 && (
+          {Array.isArray(targetAlimento.categorias) && targetAlimento.categorias.length > 0 && (
             <div className={styles.categories}>
-              {alimento.categorias.map((cat) => (
+              {targetAlimento.categorias.map((cat) => (
                 <Badge key={cat.id} variant="neutral">
                   {cat.nome}
                 </Badge>
@@ -100,7 +113,7 @@ export function AlimentoCard({
                 <Calendar size={14} aria-hidden="true" />
                 <span>Validade</span>
               </dt>
-              <dd className={styles.metaValue}>{formatDateBR(alimento.dataValidade)}</dd>
+              <dd className={styles.metaValue}>{formatDateBR(targetAlimento.dataValidade)}</dd>
             </div>
 
             <div className={styles.metaItem}>
@@ -109,17 +122,36 @@ export function AlimentoCard({
                 <span>Peso</span>
               </dt>
               <dd className={styles.metaValue}>
-                {formatPeso(alimento.peso, alimento.tipoPeso)}
+                {formatPeso(targetAlimento.peso, targetAlimento.tipoPeso)}
               </dd>
             </div>
 
             <div className={styles.metaItem}>
               <dt className={styles.metaLabel}>
                 <Package size={14} aria-hidden="true" />
-                <span>{variant === 'catalogo' ? 'Disponível' : 'Quantidade'}</span>
+                <span>
+                  {isPedido
+                    ? 'Reservado'
+                    : variant === 'catalogo'
+                      ? 'Disponível'
+                      : 'Quantidade'}
+                </span>
               </dt>
-              <dd className={styles.metaValue}>{alimento.quantidade} un.</dd>
+              <dd className={styles.metaValue}>
+                {isPedido ? pedido?.quantidade ?? targetAlimento.quantidade : targetAlimento.quantidade}{' '}
+                un.
+              </dd>
             </div>
+
+            {isPedido && pedido?.createdAt && (
+              <div className={styles.metaItem}>
+                <dt className={styles.metaLabel}>
+                  <Clock size={14} aria-hidden="true" />
+                  <span>Pedido em</span>
+                </dt>
+                <dd className={styles.metaValue}>{formatDateBR(pedido.createdAt)}</dd>
+              </div>
+            )}
           </dl>
         </div>
       </div>
@@ -139,7 +171,28 @@ export function AlimentoCard({
         </div>
       )}
 
-      {variant !== 'empresa' && footerSlot && (
+      {isPedido && (
+        <div className={styles.footer}>
+          <Button type="button" variant="outline" size="sm" onClick={handleCardClick}>
+            <Eye size={14} aria-hidden="true" />
+            Detalhes
+          </Button>
+          {onCancel && (
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleCancelClick}
+              disabled={isCanceling}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              Cancelar reserva
+            </Button>
+          )}
+        </div>
+      )}
+
+      {variant !== 'empresa' && !isPedido && footerSlot && (
         <div className={styles.footer}>{footerSlot}</div>
       )}
     </Card>

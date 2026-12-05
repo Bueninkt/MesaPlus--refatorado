@@ -2,7 +2,7 @@ import { AppError } from '../../../utils/errors';
 import { mediaService } from '../../mediaService';
 import { nextId, readDb, writeDb, withDelay, SESSION_STORAGE_KEY } from '../../mockStorage';
 
-function getTodayLocalIso() {
+export function getTodayLocalIso() {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -62,7 +62,7 @@ function requireEmpresaSession() {
   return user;
 }
 
-function hydrateAlimento(raw, db) {
+export function hydrateAlimento(raw, db) {
   const empresaRecord = (db.empresas || []).find((e) => e.id === Number(raw.empresaId));
   const empresa = empresaRecord
     ? {

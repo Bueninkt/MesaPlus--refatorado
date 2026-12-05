@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
+  Clock,
   Edit3,
   MapPin,
   Minus,
@@ -14,7 +16,9 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import placeholderAlimento from '../../../assets/images/placeholder-alimento.svg';
+import { useAuth } from '../../../hooks/useAuth';
 import { alimentosService } from '../../../services/alimentosService';
+import { pedidosService } from '../../../services/pedidosService';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
 import { Badge, Button, Modal, Spinner } from '../../ui';
 import { getAlimentoStatusVariant } from '../AlimentoCard/AlimentoCard';
@@ -25,23 +29,34 @@ export function AlimentoModal({
   isOpen,
   alimentoId,
   canEdit = false,
+  isPedidoPage = false,
+  pedido = null,
   inline = false,
   showReserveAction = false,
   onReserve,
   isReserving = false,
+  onReserveSuccess,
+  onCancelPedido,
   onClose,
   onUpdateSuccess,
   onDeleteRequest,
 }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [alimento, setAlimento] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSubmittingReserva, setIsSubmittingReserva] = useState(false);
   const [quantidadeReserva, setQuantidadeReserva] = useState(1);
 
+  const resolvedAlimentoId = alimentoId ?? pedido?.alimentoId ?? pedido?.alimento?.id ?? null;
+  const fallbackPedidoAlimento = pedido?.alimento || null;
+
   useEffect(() => {
-    if (!isOpen || !alimentoId) {
+    if (!isOpen || !resolvedAlimentoId) {
       setIsEditing(false);
       setQuantidadeReserva(1);
       return undefined;
@@ -56,15 +71,19 @@ export function AlimentoModal({
       setQuantidadeReserva(1);
 
       try {
-        const data = await alimentosService.getById(alimentoId);
+        const data = await alimentosService.getById(resolvedAlimentoId);
         if (active) {
           setAlimento(data);
         }
       } catch (err) {
         if (active) {
-          const message = err?.message || 'Não foi possível carregar os detalhes do alimento.';
-          setLoadError(message);
-          toast.error(message);
+          if (isPedidoPage && fallbackPedidoAlimento) {
+            setAlimento(fallbackPedidoAlimento);
+          } else {
+            const message = err?.message || 'Não foi possível carregar os detalhes do alimento.';
+            setLoadError(message);
+            toast.error(message);
+          }
         }
       } finally {
         if (active) {
@@ -77,13 +96,15 @@ export function AlimentoModal({
     return () => {
       active = false;
     };
-  }, [isOpen, alimentoId]);
+  }, [isOpen, resolvedAlimentoId, isPedidoPage, fallbackPedidoAlimento]);
 
   const maxQuantidade = Math.max(1, Number(alimento?.quantidade) || 1);
 
   useEffect(() => {
     setQuantidadeReserva((prev) => Math.min(Math.max(1, prev), maxQuantidade));
   }, [maxQuantidade]);
+
+  const busyReserving = Boolean(isReserving || isSubmittingReserva);
 
   async function handleSave(payload) {
     if (!alimento) return;
@@ -103,7 +124,7 @@ export function AlimentoModal({
   }
 
   function handleClose() {
-    if (isSaving || isReserving) return;
+    if (isSaving || busyReserving) return;
     setIsEditing(false);
     onClose?.();
   }
@@ -134,22 +155,42 @@ export function AlimentoModal({
   }
 
   async function handleReserveClick() {
-    if (!alimento) return;
+    if (!alimento || busyReserving) return;
 
     if (typeof onReserve === 'function') {
       await onReserve({ alimento, quantidade: quantidadeReserva });
       return;
     }
 
-    toast.info('A reserva de alimentos será ativada na próxima etapa.');
+    setIsSubmittingReserva(true);
+    try {
+      const novoPedido = await pedidosService.create({
+        alimentoId: alimento.id,
+        quantidade: quantidadeReserva,
+      });
+
+      toast.success('Reserva realizada com sucesso!');
+      onReserveSuccess?.(novoPedido);
+      onClose?.();
+      navigate('/app/pedidos');
+    } catch (err) {
+      toast.error(err?.message || 'Não foi possível concluir a reserva.');
+      try {
+        const refreshed = await alimentosService.getById(alimento.id);
+        setAlimento(refreshed);
+      } catch {
+        // Caso o alimento tenha sido removido durante a tentativa, preserva o estado exibido
+      }
+    } finally {
+      setIsSubmittingReserva(false);
+    }
   }
 
-  const canReserve =
-    showReserveAction &&
-    !canEdit &&
-    !isEditing &&
-    alimento?.status === 'disponivel' &&
-    Number(alimento?.quantidade) > 0;
+  const isBeneficiario = user?.tipo === 'ong' || user?.tipo === 'usuario';
+  const showReserveSection =
+    !canEdit && !isPedidoPage && !isEditing && (isBeneficiario || showReserveAction) && user?.tipo !== 'empresa';
+  const isAvailableForReserve =
+    alimento?.status === 'disponivel' && Number(alimento?.quantidade) > 0;
 
   const modalTitle = isEditing
     ? 'Editar Alimento'
@@ -168,12 +209,24 @@ export function AlimentoModal({
             Excluir
           </Button>
         )}
+
+        {isPedidoPage && pedido && onCancelPedido && (
+          <Button
+            type="button"
+            variant="danger"
+            onClick={() => onCancelPedido(pedido)}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            Cancelar reserva
+          </Button>
+        )}
+
         <div className={styles.footerRight}>
           <Button
             type="button"
             variant="outline"
             onClick={handleClose}
-            disabled={isReserving}
+            disabled={busyReserving}
           >
             Fechar
           </Button>
@@ -227,9 +280,14 @@ export function AlimentoModal({
           </div>
 
           <div className={styles.headerMeta}>
-            <Badge variant={getAlimentoStatusVariant(alimento.status)}>
-              {formatStatus(alimento.status)}
-            </Badge>
+            <div className={styles.badgesGroup}>
+              {isPedidoPage && (
+                <Badge variant="info">{formatStatus(pedido?.status || 'reservado')}</Badge>
+              )}
+              <Badge variant={getAlimentoStatusVariant(alimento.status)}>
+                {formatStatus(alimento.status)}
+              </Badge>
+            </div>
 
             {Array.isArray(alimento.categorias) && alimento.categorias.length > 0 && (
               <div className={styles.categories}>
@@ -241,6 +299,28 @@ export function AlimentoModal({
               </div>
             )}
           </div>
+
+          {isPedidoPage && pedido && (
+            <div className={styles.pedidoMetaBox}>
+              <div className={styles.pedidoMetaItem}>
+                <span className={styles.infoLabel}>
+                  <ShoppingBag size={15} aria-hidden="true" />
+                  Quantidade reservada
+                </span>
+                <strong className={styles.infoValue}>{pedido.quantidade} un.</strong>
+              </div>
+
+              {pedido.createdAt && (
+                <div className={styles.pedidoMetaItem}>
+                  <span className={styles.infoLabel}>
+                    <Clock size={15} aria-hidden="true" />
+                    Data da reserva
+                  </span>
+                  <strong className={styles.infoValue}>{formatDateBR(pedido.createdAt)}</strong>
+                </div>
+              )}
+            </div>
+          )}
 
           <dl className={styles.infoGrid}>
             <div className={styles.infoItem}>
@@ -264,7 +344,7 @@ export function AlimentoModal({
             <div className={styles.infoItem}>
               <dt className={styles.infoLabel}>
                 <Package size={15} aria-hidden="true" />
-                Quantidade disponível
+                {isPedidoPage ? 'Estoque restante' : 'Quantidade disponível'}
               </dt>
               <dd className={styles.infoValue}>{alimento.quantidade} un.</dd>
             </div>
@@ -290,7 +370,7 @@ export function AlimentoModal({
             </div>
           )}
 
-          {canReserve && (
+          {showReserveSection && (
             <div className={styles.reserveBox}>
               <div className={styles.quantityRow}>
                 <span className={styles.quantityLabel}>Quantidade para reserva</span>
@@ -299,7 +379,7 @@ export function AlimentoModal({
                     type="button"
                     className={styles.quantityButton}
                     onClick={handleDecrementQuantidade}
-                    disabled={isReserving || quantidadeReserva <= 1}
+                    disabled={!isAvailableForReserve || busyReserving || quantidadeReserva <= 1}
                     aria-label="Diminuir quantidade"
                   >
                     <Minus size={14} aria-hidden="true" />
@@ -308,9 +388,9 @@ export function AlimentoModal({
                     type="number"
                     min={1}
                     max={maxQuantidade}
-                    value={quantidadeReserva}
+                    value={isAvailableForReserve ? quantidadeReserva : 0}
                     onChange={handleQuantidadeInputChange}
-                    disabled={isReserving}
+                    disabled={!isAvailableForReserve || busyReserving}
                     className={styles.quantityInput}
                     aria-label="Quantidade desejada"
                   />
@@ -318,7 +398,9 @@ export function AlimentoModal({
                     type="button"
                     className={styles.quantityButton}
                     onClick={handleIncrementQuantidade}
-                    disabled={isReserving || quantidadeReserva >= maxQuantidade}
+                    disabled={
+                      !isAvailableForReserve || busyReserving || quantidadeReserva >= maxQuantidade
+                    }
                     aria-label="Aumentar quantidade"
                   >
                     <Plus size={14} aria-hidden="true" />
@@ -326,11 +408,18 @@ export function AlimentoModal({
                 </div>
               </div>
 
+              {!isAvailableForReserve && (
+                <p className={styles.unavailableNotice}>
+                  Este alimento não está mais disponível para reserva.
+                </p>
+              )}
+
               <Button
                 type="button"
                 fullWidth
                 onClick={handleReserveClick}
-                isLoading={isReserving}
+                disabled={!isAvailableForReserve}
+                isLoading={busyReserving}
               >
                 <ShoppingBag size={16} aria-hidden="true" />
                 Reservar alimento
@@ -354,7 +443,7 @@ export function AlimentoModal({
             onClick={handleClose}
             className={styles.inlineCloseButton}
             aria-label="Fechar detalhes do alimento"
-            disabled={isReserving}
+            disabled={busyReserving}
           >
             <X size={18} aria-hidden="true" />
           </button>

@@ -1,9 +1,16 @@
-import { MapPin } from 'lucide-react';
+import { Eye, MapPin, Trash2 } from 'lucide-react';
 import placeholderAvatar from '../../../assets/images/placeholder-avatar.svg';
-import { Card } from '../../ui';
+import { Button, Card } from '../../ui';
 import styles from './EmpresaCard.module.css';
 
-export function EmpresaCard({ empresa, onSelect, actionSlot, className = '' }) {
+export function EmpresaCard({
+  empresa,
+  onSelect,
+  onRemoveFavorite,
+  isRemoving = false,
+  actionSlot,
+  className = '',
+}) {
   if (!empresa) return null;
 
   const avatarSrc = empresa.foto?.url || placeholderAvatar;
@@ -16,6 +23,11 @@ export function EmpresaCard({ empresa, onSelect, actionSlot, className = '' }) {
 
   function handleSelect() {
     onSelect?.(empresa);
+  }
+
+  function handleRemoveClick(event) {
+    event.stopPropagation();
+    onRemoveFavorite?.(empresa);
   }
 
   return (
@@ -53,7 +65,26 @@ export function EmpresaCard({ empresa, onSelect, actionSlot, className = '' }) {
         </div>
       </div>
 
-      {actionSlot && <div className={styles.actionSlot}>{actionSlot}</div>}
+      {onRemoveFavorite ? (
+        <div className={styles.footerActions}>
+          <Button type="button" variant="outline" size="sm" onClick={handleSelect}>
+            <Eye size={14} aria-hidden="true" />
+            Ver detalhes
+          </Button>
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            onClick={handleRemoveClick}
+            isLoading={isRemoving}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            Remover
+          </Button>
+        </div>
+      ) : (
+        actionSlot && <div className={styles.actionSlot}>{actionSlot}</div>
+      )}
     </Card>
   );
 }
