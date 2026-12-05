@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 02 — Auth Context, Rotas, Layouts e Primitivos Base** (100% concluída)
-- **Pronto para iniciar:** Fase 03 (`03-publico-login-recuperacao.md`)
+- **Fase 03 — Público, Login e Recuperação de Senha** (100% concluída)
+- **Pronto para iniciar:** Fase 04 (`04-cadastros-perfis.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -21,13 +21,18 @@
 - [x] Layouts unificados (`PublicLayout`, `AuthLayout`, `AppLayout`) com CSS Modules estruturais neutros
 - [x] Primitivos base de UI em `src/components/ui/` (`Button`, `Input`, `Select`, `Textarea`, `Card`, `Spinner`) e assets SVG locais validados em `src/assets/images/`
 - [x] `src/router.jsx` completo com todas as rotas unificadas, páginas placeholder mínimas, `NotFoundPage` e `src/App.jsx` configurado com `AuthProvider` e `Toaster` (`sonner`)
+- [x] `src/components/institutional/SobreNosContent.jsx` e `LandingPage` completos com âncoras funcionais (`#sobre-nos`, `#problema`, `#proximos-passos`, `#beneficios`) e CTAs para `/login` e `/cadastro`
+- [x] `src/schemas/authSchemas.js` unificando validações de login, código de recuperação e critérios de senha (10–14 caracteres, maiúscula, minúscula e caractere especial)
+- [x] Métodos de recuperação de senha (`requestPasswordReset`, `verifyResetCode`, `resetPassword`) integrados em `authService` (`authMock.js` + `authHttp.js`) com persistência no `mockStorage`
+- [x] `LoginPage` com React Hook Form + Zod, toasts `sonner` e redirecionamento automático por perfil (`empresa`, `ong`, `usuario`)
+- [x] `RecuperarSenhaPage` unificada em 3 etapas com suporte a entrada autenticada direta na etapa de nova senha
 
 ## Próximos Passos
-- [ ] Iniciar a Fase 03 (`03-publico-login-recuperacao.md`) — implementar `LandingPage` + `SobreNosContent` com âncoras funcionais, `LoginPage` com validação Zod (`authSchemas.js`) e `RecuperarSenhaPage` em 3 etapas.
+- [ ] Iniciar a Fase 04 (`04-cadastros-perfis.md`) — implementar `HudCadastrosPage`, `CadastroPage` unificada (`/cadastro/:tipo` para `usuario`, `empresa`, `ong`), `cadastroSchemas.js` com máscaras e validação de dígitos verificadores de CPF/CNPJ, e persistência de novos cadastros no `mockStorage`.
 
 ## Última Entrega
-- Conclusão da Fase 02 com autenticação e persistência de sessão (`mesaplus_v2_session`), `AuthContext`/`useAuth`, guardas `ProtectedRoute` e `PublicOnlyRoute`, os 3 layouts unificados com `AppNavbar` e Logout, primitivos básicos em `src/components/ui/`, `NotFoundPage` e `router.jsx` conectado ao `App.jsx` substituindo o painel de diagnóstico da Fase 01.
+- Conclusão da Fase 03 com a implementação da `LandingPage` + `SobreNosContent`, `authSchemas.js`, extensão de recuperação de senha no `authService` (`authMock.js` e `authHttp.js`), `LoginPage` completa com validação Zod e redirecionamento por perfil, e `RecuperarSenhaPage` em 3 etapas com suporte híbrido para usuários autenticados.
 
 ## Pendências e Alertas
 - Design System (cores e visual) aguardando conclusão da arquitetura base e mocks (refinamento de `src/styles/tokens.css` previsto para a Fase 09).
-- `LoginPage` e demais páginas em `src/pages/` (exceto `NotFoundPage`) estão em estado placeholder até suas respectivas fases (03 a 08).
+- As páginas das Fases 04 a 08 (`HudCadastrosPage`, `CadastroPage` e páginas em `src/pages/app/`) seguem em estado placeholder até suas respectivas fases.

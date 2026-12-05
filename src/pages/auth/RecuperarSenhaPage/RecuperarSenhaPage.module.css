@@ -1,0 +1,108 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.description {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.stepper {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0 0 var(--space-5);
+}
+
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.stepBullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  font-weight: 600;
+}
+
+.stepActive {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.stepActive .stepBullet {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.stepDone .stepBullet {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.mockNotice {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-warning);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.checklist {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  margin: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+}
+
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.criterionOk {
+  color: var(--color-success);
+}
+
+.criterionPending {
+  color: var(--color-text-muted);
+}
+
+.footerLinks {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.footerLinks a {
+  color: var(--color-text);
+  font-weight: 500;
+}

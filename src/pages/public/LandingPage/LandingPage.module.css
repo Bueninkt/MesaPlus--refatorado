@@ -1,0 +1,96 @@
+.page {
+  display: grid;
+  gap: var(--space-12);
+  padding-block: var(--space-8);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-10) var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.heroTitle {
+  font-size: calc(var(--text-2xl) * 2);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.heroSubtitle {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.heroText {
+  max-width: 60ch;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.primaryCta,
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primaryCta {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: 1px solid var(--color-accent);
+}
+
+.primaryCta:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.secondaryCta {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+}
+
+.secondaryCta:hover {
+  background-color: var(--color-surface-muted);
+}
+
+.ctaBanner {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-10) var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-muted);
+}
+
+.ctaTitle {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ctaText {
+  max-width: 55ch;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}

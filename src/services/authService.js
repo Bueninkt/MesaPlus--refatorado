@@ -81,6 +81,33 @@ export const authService = {
     }
   },
 
+  /**
+   * Etapa 1 da recuperação: envia código para o e-mail da conta.
+   * @param {{ email: string, tipo: 'usuario' | 'empresa' | 'ong' }} params
+   * @returns {Promise<{ sent: boolean, expiresInMinutes: number, mockCode?: string }>}
+   */
+  requestPasswordReset(params) {
+    return adapter.requestPasswordReset(params);
+  },
+
+  /**
+   * Etapa 2 da recuperação: valida o código e obtém um resetToken.
+   * @param {{ email: string, tipo: string, codigo: string }} params
+   * @returns {Promise<{ verified: boolean, resetToken: string }>}
+   */
+  verifyResetCode(params) {
+    return adapter.verifyResetCode(params);
+  },
+
+  /**
+   * Etapa 3: redefine a senha (via resetToken ou sessão ativa).
+   * @param {{ email?: string, tipo: string, novaSenha: string, resetToken?: string, userId?: number }} params
+   * @returns {Promise<{ updated: boolean }>}
+   */
+  resetPassword(params) {
+    return adapter.resetPassword(params);
+  },
+
   updateSessionUser(nextUser) {
     const current = this.getSession();
     if (!current) return null;
