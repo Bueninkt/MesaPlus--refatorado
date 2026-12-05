@@ -7,6 +7,14 @@ const STATUS_LABELS = {
   cancelado: 'Cancelado',
 };
 
+const TIPO_PESO_LABELS = {
+  kg: 'Quilograma',
+  g: 'Grama',
+  l: 'Litro',
+  ml: 'Mililitro',
+  un: 'Unidade',
+};
+
 export function formatDateBR(dateStr) {
   if (!dateStr) return '';
 
@@ -44,4 +52,18 @@ export function formatPeso(peso, tipoPeso) {
 export function formatStatus(status) {
   if (!status) return '';
   return STATUS_LABELS[status] || String(status);
+}
+
+export function formatTipoPesoLabel(tipoPeso) {
+  const raw =
+    typeof tipoPeso === 'string'
+      ? tipoPeso
+      : tipoPeso && typeof tipoPeso === 'object'
+        ? tipoPeso.tipo || ''
+        : '';
+
+  const trimmed = String(raw).trim();
+  if (!trimmed) return '';
+
+  return TIPO_PESO_LABELS[trimmed.toLowerCase()] || trimmed;
 }

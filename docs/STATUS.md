@@ -1,8 +1,8 @@
 # Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 04 — Cadastros de Perfis** (100% concluída)
-- **Pronto para iniciar:** Fase 05 — Gestão de Alimentos da Empresa (`docs/planos/05-gestao-alimentos-empresa.md`)
+- **Fase 05 — Gestão de Alimentos (Empresa)** (100% concluída)
+- **Pronto para iniciar:** Fase 06 — Catálogo, Filtros e Empresas (`docs/planos/06-catalogo-filtros-empresas.md`)
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -32,15 +32,19 @@
 - [x] Método `register(tipo, payload)` em `authService`, `authMock` (com unicidade por `tipo + email`, `cpf` e `cnpjMei`, `AppError 409` e `fieldErrors`) e `authHttp`
 - [x] `HudCadastrosPage` (`/cadastro`) e `CadastroPage` unificada (`/cadastro/:tipo` para `usuario`, `empresa` e `ong`) conectadas ao `router.jsx`
 - [x] Validação ponta a ponta dos três cadastros, checagem de conflitos e login imediato das contas criadas
+- [x] Primitivos de UI (`Modal`, `Badge`, `Pagination`, `EmptyState`, `ImageUpload` integrado ao `mediaService` e `Textarea`)
+- [x] Hook `usePagination` e schemas `src/schemas/alimentoSchemas.js`
+- [x] Camada `alimentosService` (`alimentosMock` com recálculo dinâmico `dataValidade < hoje -> 'vencido'` + `alimentosHttp`)
+- [x] Componentes de domínio `AlimentoForm`, `AlimentoCard` e `AlimentoModal` (edição inline via `canEdit` sem reload)
+- [x] Páginas `MeusAlimentosEmpresaPage` (`/app/empresa/alimentos`) e `CadastrarAlimentoPage` (`/app/empresa/alimentos/novo`) conectadas ao `router.jsx`
 
 ## Próximos Passos
-- [ ] Iniciar a Fase 05 (`05-gestao-alimentos-empresa.md`) para implementar `alimentosService` (com recálculo dinâmico de validade vencida), `alimentoSchemas.js`, `ImageUpload`, `AlimentoForm`, `MeusAlimentosEmpresaPage`, `CadastrarAlimentoPage` e `AlimentoModal` em modo edição (`canEdit={true}`).
+- [ ] Iniciar a Fase 06 (`06-catalogo-filtros-empresas.md`) implementando `empresasService`, `useDebounce`, `CatalogoPage` unificada (`ong` e `usuario`), `FiltrosCatalogo` combináveis, `CarrosselEmpresas`, `EmpresaCard` e `EmpresaModal`.
 
 ## Última Entrega
-- Criados/aprimorados `PasswordInput` (com checklist de critérios em tempo real), `src/schemas/cadastroSchemas.js`, `HudCadastrosPage` e `CadastroPage` unificada em `src/pages/auth/`.
-- Implementado `authService.register` nos adaptadores `authMock.js` e `authHttp.js` com normalização, validação real de CPF/CNPJ e garantia de unicidade por perfil (`tipo + email`) e documento (`cpf`/`cnpjMei`).
-- Rotas `/cadastro` e `/cadastro/:tipo` validadas em `src/router.jsx`, pré-preenchimento pós-cadastro integrado em `LoginPage.jsx` e validação ponta a ponta concluída no navegador e via `npm run build`.
+- Concluída a Fase 05 com a gestão completa de alimentos para o perfil `empresa`, incluindo primitivos de UI (`Modal`, `Badge`, `Pagination`, `EmptyState`, `ImageUpload`), `usePagination`, `alimentoSchemas.js`, `alimentosService` (mock com validade dinâmica e HTTP), `AlimentoForm`, `AlimentoCard`, `AlimentoModal` com edição inline reativa e as páginas `/app/empresa/alimentos` e `/app/empresa/alimentos/novo`.
 
 ## Pendências e Alertas
-- As rotas autenticadas de domínio (`/app/empresa/alimentos`, `/app/catalogo`, `/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 05 a 08.
+- As rotas autenticadas de domínio restantes (`/app/catalogo`, `/app/pedidos`, `/app/favoritos`, `/app/perfil` e `/app/sobre-nos`) seguem como placeholders para as Fases 06 a 08.
+- Nota para a Fase 06: `usePagination`, `Pagination`, `Modal`, `Badge`, `EmptyState`, `AlimentoCard` e `AlimentoModal` já foram entregues na Fase 05 e devem ser reutilizados/estendidos (não recriados).
 - Design System (cores, tipografia, identidade visual definitiva e higiene final de assets) permanece reservado à Fase 09.
