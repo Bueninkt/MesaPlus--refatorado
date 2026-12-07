@@ -2,122 +2,297 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
+  background-color: var(--color-bg-base);
 }
 
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background-color: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(31, 32, 37, 0.05);
 }
 
 .headerInner {
-  max-width: 1200px;
+  max-width: var(--container-app);
+  height: var(--header-height);
   margin: 0 auto;
-  padding: var(--space-3) var(--space-6);
+  padding: 0 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.logoBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--color-brand-primary) 0%, var(--color-brand-hover) 100%);
+  box-shadow: 0 3px 10px -2px rgba(15, 118, 110, 0.35);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-bevel);
+}
+
+.brand:hover .logoBadge {
+  transform: scale(1.04);
 }
 
 .logo {
-  height: 32px;
-  width: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.nav {
-  display: flex;
-  align-items: center;
+.brandText {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-ink-primary);
+}
+
+.navDesktop {
+  display: none;
 }
 
 .navList {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  list-style: none;
-  flex-wrap: wrap;
+  gap: 2rem;
 }
 
 .navLink {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.9375rem;
   font-weight: 500;
-  text-decoration: none;
+  color: rgba(31, 32, 37, 0.7);
+  transition: color var(--duration-fast) var(--ease-bevel);
 }
 
 .navLink:hover {
-  color: var(--color-text);
+  color: var(--color-ink-primary);
 }
 
-.actions {
-  display: flex;
+.actionsDesktop {
+  display: none;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.625rem;
+}
+
+.secondaryAction,
+.primaryAction,
+.secondaryActionFull,
+.primaryActionFull {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background-color var(--duration-fast) var(--ease-bevel),
+    color var(--duration-fast) var(--ease-bevel),
+    box-shadow var(--duration-fast) var(--ease-bevel);
 }
 
 .secondaryAction {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  background-color: transparent;
+  color: var(--color-ink-primary);
 }
 
 .secondaryAction:hover {
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-bg-muted);
 }
 
 .primaryAction {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent);
-  color: var(--color-text-inverse);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
+  min-height: 40px;
+  padding: 0.5rem 1.25rem;
+  background-color: var(--color-ink-primary);
+  color: var(--color-bg-muted);
+  box-shadow: var(--shadow-xs);
 }
 
 .primaryAction:hover {
-  background-color: var(--color-accent-hover);
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.menuToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-surface);
+  color: var(--color-ink-primary);
+}
+
+.menuToggle:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.mobileDrawer {
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: rgba(255, 255, 255, 0.98);
+  padding: 1rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: var(--shadow-hover);
+}
+
+.mobileNavList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mobileNavLink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.mobileNavLink:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.mobileActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.secondaryActionFull {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  background-color: var(--color-bg-muted);
+  color: var(--color-ink-primary);
+  font-weight: 600;
+}
+
+.primaryActionFull {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  background-color: var(--color-ink-primary);
+  color: var(--color-ink-inverse);
+  font-weight: 600;
+}
+
+.mobileActions > :only-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .navDesktop {
+    display: block;
+  }
+
+  .actionsDesktop {
+    display: flex;
+  }
+
+  .menuToggle,
+  .mobileDrawer {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .headerInner {
+    padding: 0 1.25rem;
+  }
 }
 
 .main {
-  flex: 1;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
+/* ---------------- Footer Limpo Estilo Bevel ---------------- */
 .footer {
-  border-top: 1px solid var(--color-border);
-  background-color: var(--color-surface);
+  background-color: var(--color-bg-base);
+  border-top: 1px solid rgba(31, 32, 37, 0.06);
+  margin-top: auto;
 }
 
 .footerInner {
-  max-width: 1200px;
+  max-width: var(--container-app);
   margin: 0 auto;
-  padding: var(--space-6);
-  text-align: center;
+  padding: 3.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
-.footerText {
-  color: var(--color-text-muted);
+@media (min-width: 640px) {
+  .footerInner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 639px) {
+  .footerInner {
+    padding: 2.5rem 1.25rem;
+  }
+}
+
+.footerBrandBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footerTagline {
+  font-size: var(--text-xs);
+  color: rgba(31, 32, 37, 0.55);
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.footerLink {
   font-size: var(--text-sm);
+  font-weight: 500;
+  color: rgba(31, 32, 37, 0.65);
+  transition: color var(--duration-fast) var(--ease-bevel);
+}
+
+.footerLink:hover {
+  color: var(--color-ink-primary);
 }

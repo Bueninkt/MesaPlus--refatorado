@@ -1,6 +1,5 @@
-import { Eye, MapPin, Trash2 } from 'lucide-react';
-import placeholderAvatar from '../../../assets/images/placeholder-avatar.svg';
-import { Button, Card } from '../../ui';
+import { ArrowRight, Heart, MapPin, Trash2 } from 'lucide-react';
+import { Button, SafeImage } from '../../ui';
 import styles from './EmpresaCard.module.css';
 
 export function EmpresaCard({
@@ -13,13 +12,7 @@ export function EmpresaCard({
 }) {
   if (!empresa) return null;
 
-  const avatarSrc = empresa.foto?.url || placeholderAvatar;
-
-  function handleImageError(event) {
-    if (event.currentTarget.src !== placeholderAvatar) {
-      event.currentTarget.src = placeholderAvatar;
-    }
-  }
+  const isFavoriteCard = Boolean(onRemoveFavorite);
 
   function handleSelect() {
     onSelect?.(empresa);
@@ -31,7 +24,15 @@ export function EmpresaCard({
   }
 
   return (
-    <Card padding="none" className={`${styles.card} ${className}`.trim()}>
+    <article
+      className={[
+        styles.card,
+        isFavoriteCard ? styles.cardFavorite : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div
         role="button"
         tabIndex={0}
@@ -43,34 +44,53 @@ export function EmpresaCard({
           }
         }}
         className={styles.clickableArea}
-        aria-label={`Ver detalhes da empresa ${empresa.nome}`}
+        aria-label={`Ver doações da empresa ${empresa.nome}`}
       >
-        <div className={styles.avatarWrapper}>
-          <img
-            src={avatarSrc}
-            alt={empresa.nome}
-            onError={handleImageError}
-            className={styles.avatar}
-          />
+        <div className={styles.topRow}>
+          <div className={isFavoriteCard ? styles.avatarWrapFavorite : styles.avatarWrapper}>
+            <SafeImage
+              src={empresa.foto?.url}
+              alt={empresa.nome}
+              fallbackType="avatar"
+              className={styles.avatar}
+            />
+          </div>
+
+          <div className={styles.content}>
+            <h3 className={styles.name}>{empresa.nome}</h3>
+            <p className={styles.address}>
+              <MapPin size={13} aria-hidden="true" className={styles.addressIcon} />
+              <span className={styles.addressText}>
+                {empresa.endereco || 'Endereço não informado'}
+              </span>
+            </p>
+          </div>
+
+          <span className={styles.heartBadge} aria-hidden="true">
+            <Heart
+              size={15}
+              fill={isFavoriteCard ? 'currentColor' : 'none'}
+            />
+          </span>
         </div>
 
-        <div className={styles.content}>
-          <h3 className={styles.name}>{empresa.nome}</h3>
-          <p className={styles.address}>
-            <MapPin size={14} aria-hidden="true" className={styles.addressIcon} />
-            <span className={styles.addressText}>
-              {empresa.endereco || 'Endereço não informado'}
+        {!isFavoriteCard && (
+          <div className={styles.ctaRow}>
+            <span className={styles.viewDonationsLink}>
+              <span>Ver doações</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </span>
-          </p>
-        </div>
+          </div>
+        )}
       </div>
 
-      {onRemoveFavorite ? (
+      {isFavoriteCard ? (
         <div className={styles.footerActions}>
-          <Button type="button" variant="outline" size="sm" onClick={handleSelect}>
-            <Eye size={14} aria-hidden="true" />
-            Ver detalhes
-          </Button>
+          <button type="button" onClick={handleSelect} className={styles.viewLinkButton}>
+            <span>Ver doações</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+
           <Button
             type="button"
             variant="danger"
@@ -85,6 +105,6 @@ export function EmpresaCard({
       ) : (
         actionSlot && <div className={styles.actionSlot}>{actionSlot}</div>
       )}
-    </Card>
+    </article>
   );
 }

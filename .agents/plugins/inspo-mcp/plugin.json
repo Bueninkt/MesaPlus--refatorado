@@ -1,0 +1,12 @@
+{
+  "name": "inspo-mcp",
+  "displayName": "Inspo MCP",
+  "description": "Referências reais de design, paletas de cores, escalas tipográficas e arquivos DESIGN.md via inspomcp.dev para guiar o design de interfaces.",
+  "homepage": "https://inspomcp.dev",
+  "repository": "https://github.com/Nutlope/inspo",
+  "suggestedPrompts": [
+    "Busque referências no inspo-mcp para o catálogo e filtros do Mesa+",
+    "Gere um moodboard via recommend do inspo-mcp para a landing page institucional",
+    "Extraia o DESIGN.md de uma referência do inspo-mcp compatível com a skill impeccable"
+  ]
+}

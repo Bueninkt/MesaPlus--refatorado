@@ -15,12 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import placeholderAlimento from '../../../assets/images/placeholder-alimento.svg';
 import { useAuth } from '../../../hooks/useAuth';
 import { alimentosService } from '../../../services/alimentosService';
 import { pedidosService } from '../../../services/pedidosService';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
-import { Badge, Button, Modal, Spinner } from '../../ui';
+import { Badge, Button, Modal, SafeImage, Spinner } from '../../ui';
 import { getAlimentoStatusVariant } from '../AlimentoCard/AlimentoCard';
 import { AlimentoForm } from '../AlimentoForm/AlimentoForm';
 import styles from './AlimentoModal.module.css';
@@ -129,12 +128,6 @@ export function AlimentoModal({
     onClose?.();
   }
 
-  function handleImageError(event) {
-    if (event.currentTarget.src !== placeholderAlimento) {
-      event.currentTarget.src = placeholderAlimento;
-    }
-  }
-
   function handleDecrementQuantidade() {
     setQuantidadeReserva((prev) => Math.max(1, prev - 1));
   }
@@ -206,7 +199,7 @@ export function AlimentoModal({
             onClick={() => onDeleteRequest(alimento)}
           >
             <Trash2 size={16} aria-hidden="true" />
-            Excluir
+            Excluir Lote
           </Button>
         )}
 
@@ -224,14 +217,14 @@ export function AlimentoModal({
         <div className={styles.footerRight}>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={handleClose}
             disabled={busyReserving}
           >
             Fechar
           </Button>
           {canEdit && (
-            <Button type="button" onClick={() => setIsEditing(true)}>
+            <Button type="button" variant="brand" onClick={() => setIsEditing(true)}>
               <Edit3 size={16} aria-hidden="true" />
               Editar
             </Button>
@@ -252,7 +245,7 @@ export function AlimentoModal({
       {!isLoading && loadError && (
         <div className={styles.stateBox}>
           <p className={styles.errorText}>{loadError}</p>
-          <Button type="button" variant="outline" onClick={handleClose}>
+          <Button type="button" variant="secondary" onClick={handleClose}>
             Fechar
           </Button>
         </div>
@@ -271,40 +264,40 @@ export function AlimentoModal({
       {!isLoading && !loadError && alimento && !isEditing && (
         <div className={styles.detailLayout}>
           <div className={styles.imageContainer}>
-            <img
-              src={alimento.imagem?.url || placeholderAlimento}
+            <SafeImage
+              src={alimento.imagem?.url}
               alt={alimento.nome}
-              onError={handleImageError}
+              fallbackType="alimento"
+              eager
               className={styles.image}
             />
-          </div>
-
-          <div className={styles.headerMeta}>
-            <div className={styles.badgesGroup}>
-              {isPedidoPage && (
-                <Badge variant="info">{formatStatus(pedido?.status || 'reservado')}</Badge>
-              )}
-              <Badge variant={getAlimentoStatusVariant(alimento.status)}>
-                {formatStatus(alimento.status)}
-              </Badge>
-            </div>
-
-            {Array.isArray(alimento.categorias) && alimento.categorias.length > 0 && (
+            <div className={styles.imageBadges}>
               <div className={styles.categories}>
-                {alimento.categorias.map((cat) => (
-                  <Badge key={cat.id} variant="neutral">
-                    {cat.nome}
-                  </Badge>
-                ))}
+                {Array.isArray(alimento.categorias) &&
+                  alimento.categorias.map((cat) => (
+                    <Badge key={cat.id} variant="overlayLight">
+                      {cat.nome}
+                    </Badge>
+                  ))}
               </div>
-            )}
+              <div className={styles.badgesGroup}>
+                {isPedidoPage && (
+                  <Badge variant="reservado" solid>
+                    {formatStatus(pedido?.status || 'reservado')}
+                  </Badge>
+                )}
+                <Badge variant={getAlimentoStatusVariant(alimento.status)} solid>
+                  {formatStatus(alimento.status)}
+                </Badge>
+              </div>
+            </div>
           </div>
 
           {isPedidoPage && pedido && (
             <div className={styles.pedidoMetaBox}>
               <div className={styles.pedidoMetaItem}>
                 <span className={styles.infoLabel}>
-                  <ShoppingBag size={15} aria-hidden="true" />
+                  <ShoppingBag size={14} aria-hidden="true" />
                   Quantidade reservada
                 </span>
                 <strong className={styles.infoValue}>{pedido.quantidade} un.</strong>
@@ -313,7 +306,7 @@ export function AlimentoModal({
               {pedido.createdAt && (
                 <div className={styles.pedidoMetaItem}>
                   <span className={styles.infoLabel}>
-                    <Clock size={15} aria-hidden="true" />
+                    <Clock size={14} aria-hidden="true" />
                     Data da reserva
                   </span>
                   <strong className={styles.infoValue}>{formatDateBR(pedido.createdAt)}</strong>
@@ -325,7 +318,7 @@ export function AlimentoModal({
           <dl className={styles.infoGrid}>
             <div className={styles.infoItem}>
               <dt className={styles.infoLabel}>
-                <Calendar size={15} aria-hidden="true" />
+                <Calendar size={14} aria-hidden="true" />
                 Validade
               </dt>
               <dd className={styles.infoValue}>{formatDateBR(alimento.dataValidade)}</dd>
@@ -333,8 +326,8 @@ export function AlimentoModal({
 
             <div className={styles.infoItem}>
               <dt className={styles.infoLabel}>
-                <Scale size={15} aria-hidden="true" />
-                Peso
+                <Scale size={14} aria-hidden="true" />
+                Peso unitário
               </dt>
               <dd className={styles.infoValue}>
                 {formatPeso(alimento.peso, alimento.tipoPeso)}
@@ -343,27 +336,27 @@ export function AlimentoModal({
 
             <div className={styles.infoItem}>
               <dt className={styles.infoLabel}>
-                <Package size={15} aria-hidden="true" />
-                {isPedidoPage ? 'Estoque restante' : 'Quantidade disponível'}
+                <Package size={14} aria-hidden="true" />
+                {isPedidoPage ? 'Estoque restante' : 'Disponível'}
               </dt>
               <dd className={styles.infoValue}>{alimento.quantidade} un.</dd>
             </div>
           </dl>
 
           <div className={styles.section}>
-            <h3 className={styles.sectionTitle}>Descrição</h3>
+            <h3 className={styles.sectionTitle}>Descrição do lote</h3>
             <p className={styles.description}>{alimento.descricao}</p>
           </div>
 
           {alimento.empresa && (
             <div className={styles.empresaBox}>
               <div className={styles.empresaRow}>
-                <Store size={15} aria-hidden="true" />
-                <strong>{alimento.empresa.nome}</strong>
+                <Store size={15} className={styles.empresaIcon} aria-hidden="true" />
+                <strong className={styles.empresaName}>{alimento.empresa.nome}</strong>
               </div>
               {alimento.empresa.endereco && (
                 <div className={styles.empresaRow}>
-                  <MapPin size={15} aria-hidden="true" />
+                  <MapPin size={15} className={styles.addressIcon} aria-hidden="true" />
                   <span>{alimento.empresa.endereco}</span>
                 </div>
               )}
@@ -374,7 +367,7 @@ export function AlimentoModal({
             <div className={styles.reserveBox}>
               <div className={styles.quantityRow}>
                 <span className={styles.quantityLabel}>Quantidade para reserva</span>
-                <div className={styles.quantityControls}>
+                <div className={styles.quantityStepper}>
                   <button
                     type="button"
                     className={styles.quantityButton}
@@ -382,7 +375,7 @@ export function AlimentoModal({
                     disabled={!isAvailableForReserve || busyReserving || quantidadeReserva <= 1}
                     aria-label="Diminuir quantidade"
                   >
-                    <Minus size={14} aria-hidden="true" />
+                    <Minus size={15} aria-hidden="true" />
                   </button>
                   <input
                     type="number"
@@ -403,7 +396,7 @@ export function AlimentoModal({
                     }
                     aria-label="Aumentar quantidade"
                   >
-                    <Plus size={14} aria-hidden="true" />
+                    <Plus size={15} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -416,6 +409,8 @@ export function AlimentoModal({
 
               <Button
                 type="button"
+                variant="brand"
+                size="lg"
                 fullWidth
                 onClick={handleReserveClick}
                 disabled={!isAvailableForReserve}

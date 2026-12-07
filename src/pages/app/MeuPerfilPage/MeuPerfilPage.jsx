@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
+import { Edit3, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Card, ImageUpload, Input, Spinner } from '../../../components/ui';
-import placeholderAvatar from '../../../assets/images/placeholder-avatar.svg';
+import { Badge, Button, Card, ImageUpload, Input, SafeImage, Spinner } from '../../../components/ui';
+import { ROLE_LABELS } from '../../../config/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 import { getPerfilSchemaByRole } from '../../../schemas/perfilSchemas';
 import { mediaService } from '../../../services/mediaService';
@@ -14,9 +15,15 @@ import { maskCNPJ, maskCPF, maskPhone } from '../../../utils/masks';
 import styles from './MeuPerfilPage.module.css';
 
 const SECTION_TITLE = {
-  usuario: 'Dados da conta',
-  ong: 'Dados de contato',
-  empresa: 'Dados da empresa',
+  usuario: 'Dados cadastrais de pessoa física',
+  ong: 'Dados de contato da organização',
+  empresa: 'Dados cadastrais e endereço de retirada da empresa',
+};
+
+const ROLE_BADGE_VARIANT = {
+  empresa: 'sky',
+  ong: 'mint',
+  usuario: 'amber',
 };
 
 function toFormValues(profile, role) {
@@ -95,7 +102,6 @@ export function MeuPerfilPage() {
   }, [profile, draftFoto, reset, role]);
 
   const handleFotoChange = async (asset) => {
-    // descarta upload temporário anterior ainda não salvo
     if (draftFoto && draftFoto.publicId !== profile?.foto?.publicId) {
       await removeImageSilently(draftFoto.publicId);
     }
@@ -131,9 +137,13 @@ export function MeuPerfilPage() {
 
   if (loadError) {
     return (
-      <Card title="Meu Perfil">
-        <p role="alert">{loadError}</p>
-      </Card>
+      <div className={styles.page}>
+        <Card variant="auth" padding="lg" title="Meu Perfil">
+          <p role="alert" className={styles.errorText}>
+            {loadError}
+          </p>
+        </Card>
+      </div>
     );
   }
 
@@ -145,14 +155,51 @@ export function MeuPerfilPage() {
     );
   }
 
-  const fotoUrl = (isEditing ? draftFoto?.url : profile.foto?.url) || placeholderAvatar;
+  const fotoUrl = isEditing ? draftFoto?.url : profile.foto?.url;
   const phoneRegister = register('telefone');
+  const roleLabel = ROLE_LABELS[role] || role;
 
   return (
     <div className={styles.page}>
-      <Card title="Meu Perfil" subtitle={SECTION_TITLE[role]}>
+      <Card variant="auth" padding="lg" className={styles.profileCard}>
+        <div className={styles.profileTop}>
+          <div className={styles.identityRow}>
+            {!isEditing && (
+              <div className={styles.avatarFrame}>
+                <SafeImage
+                  src={fotoUrl}
+                  alt={`Foto de perfil de ${profile.nome}`}
+                  fallbackType="avatar"
+                  eager
+                  className={styles.avatar}
+                />
+              </div>
+            )}
+            <div className={styles.identityText}>
+              <Badge variant={ROLE_BADGE_VARIANT[role] || 'mint'}>Conta · {roleLabel}</Badge>
+              <h1 className={styles.title}>Meu Perfil</h1>
+              <p className={styles.subtitle}>{SECTION_TITLE[role]}</p>
+            </div>
+          </div>
+
+          {!isEditing && (
+            <Button
+              key="editar"
+              type="button"
+              variant="brand"
+              onClick={(event) => {
+                event.preventDefault();
+                handleEdit();
+              }}
+            >
+              <Edit3 size={15} aria-hidden="true" />
+              Editar perfil
+            </Button>
+          )}
+        </div>
+
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-          {isEditing ? (
+          {isEditing && (
             <ImageUpload
               label="Foto de perfil"
               folder="perfis"
@@ -161,14 +208,15 @@ export function MeuPerfilPage() {
               onUploadingChange={setIsUploading}
               disabled={isSubmitting}
             />
-          ) : (
-            <div className={styles.avatarRow}>
-              <img src={fotoUrl} alt="Foto de perfil" className={styles.avatar} />
-            </div>
           )}
 
           <div className={styles.grid}>
-            <Input label="Nome" readOnly={!isEditing} error={errors.nome?.message} {...register('nome')} />
+            <Input
+              label="Nome"
+              readOnly={!isEditing}
+              error={errors.nome?.message}
+              {...register('nome')}
+            />
             <Input
               label="E-mail"
               type="email"
@@ -186,63 +234,99 @@ export function MeuPerfilPage() {
                 setValue('telefone', maskPhone(event.target.value), { shouldValidate: true });
               }}
             />
+
             {role === 'usuario' && (
-              <Input label="CPF" value={maskCPF(profile.cpf || '')} readOnly disabled />
+              <Input
+                label="CPF (somente leitura)"
+                value={maskCPF(profile.cpf || '')}
+                helperText="Documento vinculado à titularidade da conta."
+                readOnly
+                disabled
+              />
             )}
+
             {role === 'empresa' && (
               <>
-                <Input label="CNPJ/MEI" value={maskCNPJ(profile.cnpjMei || '')} readOnly disabled />
                 <Input
-                  label="Endereço"
-                  readOnly={!isEditing}
-                  error={errors.endereco?.message}
-                  {...register('endereco')}
+                  label="CNPJ / MEI (somente leitura)"
+                  value={maskCNPJ(profile.cnpjMei || '')}
+                  helperText="Documento empresarial verificado no cadastro."
+                  readOnly
+                  disabled
                 />
+                <div className={styles.fullSpan}>
+                  <Input
+                    label="Endereço"
+                    readOnly={!isEditing}
+                    error={errors.endereco?.message}
+                    {...register('endereco')}
+                  />
+                </div>
               </>
             )}
           </div>
 
-          <div className={styles.actions}>
-            {isEditing ? (
-              <>
-                <Button key="salvar" type="submit" isLoading={isSubmitting} disabled={isUploading}>
-                  Salvar
-                </Button>
-                <Button type="button" variant="outline" onClick={handleCancel} disabled={isSubmitting}>
-                  Cancelar
-                </Button>
-              </>
-            ) : (
+          {isEditing && (
+            <div className={styles.actions}>
               <Button
-                key="editar"
                 type="button"
-                onClick={(event) => {
-                  event.preventDefault();
-                  handleEdit();
-                }}
+                variant="secondary"
+                onClick={handleCancel}
+                disabled={isSubmitting}
               >
-                Editar
+                Cancelar
               </Button>
-            )}
-          </div>
+              <Button
+                key="salvar"
+                type="submit"
+                variant="brand"
+                isLoading={isSubmitting}
+                disabled={isUploading}
+              >
+                Salvar alterações
+              </Button>
+            </div>
+          )}
         </form>
-      </Card>
 
-      <Card title="Segurança">
-        <div className={styles.security}>
-          <p className={styles.hint}>Altere a senha da sua conta.</p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate('/recuperar-senha', { state: { fromProfile: true } })}
-          >
-            Alterar Senha
-          </Button>
+        {/* Card #F5F8FC 20px interno de Segurança / Alterar Senha */}
+        <div className={styles.securityBox}>
+          <div className={styles.securityInfo}>
+            <div className={styles.securityTitleRow}>
+              <span className={styles.securityIcon} aria-hidden="true">
+                <ShieldCheck size={18} />
+              </span>
+              <div>
+                <h2 className={styles.securityTitle}>Segurança e Senha</h2>
+                <p className={styles.securityHint}>
+                  Atualize periodicamente a senha da sua conta mantendo sua sessão protegida.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.securityActions}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate('/recuperar-senha', { state: { fromProfile: true } })}
+            >
+              <KeyRound size={15} aria-hidden="true" />
+              Alterar Senha
+            </Button>
+          </div>
         </div>
+
         {role === 'empresa' && (
-          <p className={styles.hint}>
-            <Link to="/app/empresa/alimentos">Gerenciar meus alimentos</Link>
-          </p>
+          <div className={styles.shortcutRow}>
+            <Lock size={14} aria-hidden="true" />
+            <span>
+              Deseja gerenciar seus lotes publicados?{' '}
+              <Link to="/app/empresa/alimentos" className={styles.shortcutLink}>
+                Ir para Meus Alimentos
+              </Link>
+            </span>
+          </div>
         )}
       </Card>
     </div>

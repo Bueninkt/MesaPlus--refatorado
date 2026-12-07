@@ -1,19 +1,18 @@
-import { Calendar, Clock, Eye, Package, Scale, Store, Trash2 } from 'lucide-react';
-import placeholderAlimento from '../../../assets/images/placeholder-alimento.svg';
+import { Calendar, Clock, Edit3, Package, Scale, Store, Trash2 } from 'lucide-react';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
-import { Badge, Button, Card } from '../../ui';
+import { Badge, Button, SafeImage } from '../../ui';
 import styles from './AlimentoCard.module.css';
 
 export function getAlimentoStatusVariant(status) {
   switch (status) {
     case 'disponivel':
-      return 'success';
+      return 'disponivel';
     case 'esgotado':
-      return 'warning';
+      return 'esgotado';
     case 'vencido':
-      return 'danger';
+      return 'vencido';
     case 'reservado':
-      return 'info';
+      return 'reservado';
     case 'inativo':
     default:
       return 'neutral';
@@ -34,16 +33,19 @@ export function AlimentoCard({
   if (!targetAlimento) return null;
 
   const isPedido = variant === 'pedido';
-  const imageSrc = targetAlimento.imagem?.url || placeholderAlimento;
+  const isEmpresa = variant === 'empresa';
 
   const badgeStatus = isPedido ? pedido?.status || 'reservado' : targetAlimento.status;
-  const badgeVariant = isPedido ? 'info' : getAlimentoStatusVariant(targetAlimento.status);
+  const badgeVariant = isPedido ? 'reservado' : getAlimentoStatusVariant(targetAlimento.status);
 
-  function handleImageError(event) {
-    if (event.currentTarget.src !== placeholderAlimento) {
-      event.currentTarget.src = placeholderAlimento;
-    }
-  }
+  const primaryCategory =
+    Array.isArray(targetAlimento.categorias) && targetAlimento.categorias.length > 0
+      ? targetAlimento.categorias[0]
+      : null;
+  const extraCategoriesCount =
+    Array.isArray(targetAlimento.categorias) && targetAlimento.categorias.length > 1
+      ? targetAlimento.categorias.length - 1
+      : 0;
 
   function handleCardClick() {
     onSelect?.(isPedido && pedido ? pedido : targetAlimento);
@@ -59,8 +61,93 @@ export function AlimentoCard({
     onCancel?.(pedido || targetAlimento);
   }
 
+  /* ---------------- Variante Horizontal para Meus Pedidos (64×64px thumb) ---------------- */
+  if (isPedido) {
+    return (
+      <article className={styles.pedidoCard}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={handleCardClick}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              handleCardClick();
+            }
+          }}
+          className={styles.pedidoClickable}
+          aria-label={`Abrir detalhes da reserva de ${targetAlimento.nome}`}
+        >
+          <div className={styles.pedidoThumbWrap}>
+            <SafeImage
+              src={targetAlimento.imagem?.url}
+              alt={targetAlimento.nome}
+              fallbackType="alimento"
+              className={styles.pedidoThumb}
+            />
+          </div>
+
+          <div className={styles.pedidoInfo}>
+            <div className={styles.pedidoTopRow}>
+              <Badge variant="reservado">{formatStatus(badgeStatus)}</Badge>
+              {pedido?.createdAt && (
+                <span className={styles.pedidoDate}>
+                  <Clock size={12} aria-hidden="true" />
+                  {formatDateBR(pedido.createdAt)}
+                </span>
+              )}
+            </div>
+
+            <h3 className={styles.pedidoTitle}>{targetAlimento.nome}</h3>
+
+            {targetAlimento.empresa?.nome && (
+              <p className={styles.companyName}>
+                <Store size={13} aria-hidden="true" />
+                <span>{targetAlimento.empresa.nome}</span>
+              </p>
+            )}
+
+            <div className={styles.pedidoMetaPills}>
+              <span>
+                <Package size={13} aria-hidden="true" />
+                <strong>{pedido?.quantidade ?? targetAlimento.quantidade} un.</strong> reservadas
+              </span>
+              <span>
+                <Scale size={13} aria-hidden="true" />
+                {formatPeso(targetAlimento.peso, targetAlimento.tipoPeso)}
+              </span>
+              <span>
+                <Calendar size={13} aria-hidden="true" />
+                Val. {formatDateBR(targetAlimento.dataValidade)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.pedidoActions}>
+          <Button type="button" variant="secondary" size="sm" onClick={handleCardClick}>
+            Detalhes
+          </Button>
+          {onCancel && (
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleCancelClick}
+              isLoading={isCanceling}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              Cancelar
+            </Button>
+          )}
+        </div>
+      </article>
+    );
+  }
+
+  /* ---------------- Variante Vertical (Catálogo 176px / Gestão Empresa 160px) ---------------- */
   return (
-    <Card padding="none" className={styles.card}>
+    <article className={styles.card}>
       <div
         role="button"
         tabIndex={0}
@@ -74,127 +161,84 @@ export function AlimentoCard({
         className={styles.clickableArea}
         aria-label={`Abrir detalhes de ${targetAlimento.nome}`}
       >
-        <div className={styles.imageWrapper}>
-          <img
-            src={imageSrc}
+        <div
+          className={`${styles.imageWrapper} ${isEmpresa ? styles.imageEmpresa : styles.imageCatalogo}`}
+        >
+          <SafeImage
+            src={targetAlimento.imagem?.url}
             alt={targetAlimento.nome}
-            onError={handleImageError}
+            fallbackType="alimento"
             className={styles.image}
           />
-          <div className={styles.statusOverlay}>
-            <Badge variant={badgeVariant}>{formatStatus(badgeStatus)}</Badge>
+
+          <div className={styles.overlayTop}>
+            <div className={styles.overlayLeft}>
+              {primaryCategory && (
+                <Badge variant="overlayLight">
+                  {primaryCategory.nome}
+                  {extraCategoriesCount > 0 ? ` +${extraCategoriesCount}` : ''}
+                </Badge>
+              )}
+            </div>
+            <Badge variant={badgeVariant} solid>
+              {formatStatus(badgeStatus)}
+            </Badge>
           </div>
         </div>
 
         <div className={styles.content}>
-          <div className={styles.titleBlock}>
-            <h3 className={styles.title}>{targetAlimento.nome}</h3>
-            {(variant === 'catalogo' || isPedido) && targetAlimento.empresa?.nome && (
-              <p className={styles.companyName}>
-                <Store size={14} aria-hidden="true" />
-                <span>{targetAlimento.empresa.nome}</span>
-              </p>
-            )}
-          </div>
-
-          {Array.isArray(targetAlimento.categorias) && targetAlimento.categorias.length > 0 && (
-            <div className={styles.categories}>
-              {targetAlimento.categorias.map((cat) => (
-                <Badge key={cat.id} variant="neutral">
-                  {cat.nome}
-                </Badge>
-              ))}
-            </div>
+          {!isEmpresa && targetAlimento.empresa?.nome && (
+            <p className={styles.companyName}>
+              <Store size={13} aria-hidden="true" />
+              <span>{targetAlimento.empresa.nome}</span>
+            </p>
           )}
 
-          <dl className={styles.metaList}>
-            <div className={styles.metaItem}>
-              <dt className={styles.metaLabel}>
-                <Calendar size={14} aria-hidden="true" />
-                <span>Validade</span>
-              </dt>
-              <dd className={styles.metaValue}>{formatDateBR(targetAlimento.dataValidade)}</dd>
-            </div>
+          <h3 className={styles.title}>{targetAlimento.nome}</h3>
 
-            <div className={styles.metaItem}>
+          {targetAlimento.descricao && (
+            <p className={styles.description}>{targetAlimento.descricao}</p>
+          )}
+
+          <dl className={styles.metaBar}>
+            <div className={styles.metaCell}>
               <dt className={styles.metaLabel}>
-                <Scale size={14} aria-hidden="true" />
-                <span>Peso</span>
+                <Package size={13} aria-hidden="true" />
+                <span>{isEmpresa ? 'Estoque' : 'Disponível'}</span>
               </dt>
               <dd className={styles.metaValue}>
+                {targetAlimento.quantidade} un. ·{' '}
                 {formatPeso(targetAlimento.peso, targetAlimento.tipoPeso)}
               </dd>
             </div>
 
-            <div className={styles.metaItem}>
+            <div className={styles.metaCellRight}>
               <dt className={styles.metaLabel}>
-                <Package size={14} aria-hidden="true" />
-                <span>
-                  {isPedido
-                    ? 'Reservado'
-                    : variant === 'catalogo'
-                      ? 'Disponível'
-                      : 'Quantidade'}
-                </span>
+                <Calendar size={13} aria-hidden="true" />
+                <span>Validade</span>
               </dt>
-              <dd className={styles.metaValue}>
-                {isPedido ? pedido?.quantidade ?? targetAlimento.quantidade : targetAlimento.quantidade}{' '}
-                un.
-              </dd>
+              <dd className={styles.metaValue}>{formatDateBR(targetAlimento.dataValidade)}</dd>
             </div>
-
-            {isPedido && pedido?.createdAt && (
-              <div className={styles.metaItem}>
-                <dt className={styles.metaLabel}>
-                  <Clock size={14} aria-hidden="true" />
-                  <span>Pedido em</span>
-                </dt>
-                <dd className={styles.metaValue}>{formatDateBR(pedido.createdAt)}</dd>
-              </div>
-            )}
           </dl>
         </div>
       </div>
 
-      {variant === 'empresa' && (
+      {isEmpresa && (
         <div className={styles.footer}>
-          <Button type="button" variant="outline" size="sm" onClick={handleCardClick}>
-            <Eye size={14} aria-hidden="true" />
-            Detalhes / Editar
+          <Button type="button" variant="secondary" size="sm" onClick={handleCardClick}>
+            <Edit3 size={14} aria-hidden="true" />
+            Editar
           </Button>
           {onDelete && (
             <Button type="button" variant="danger" size="sm" onClick={handleDeleteClick}>
               <Trash2 size={14} aria-hidden="true" />
-              Excluir
+              Excluir Lote
             </Button>
           )}
         </div>
       )}
 
-      {isPedido && (
-        <div className={styles.footer}>
-          <Button type="button" variant="outline" size="sm" onClick={handleCardClick}>
-            <Eye size={14} aria-hidden="true" />
-            Detalhes
-          </Button>
-          {onCancel && (
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              onClick={handleCancelClick}
-              disabled={isCanceling}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              Cancelar reserva
-            </Button>
-          )}
-        </div>
-      )}
-
-      {variant !== 'empresa' && !isPedido && footerSlot && (
-        <div className={styles.footer}>{footerSlot}</div>
-      )}
-    </Card>
+      {!isEmpresa && footerSlot && <div className={styles.footer}>{footerSlot}</div>}
+    </article>
   );
 }

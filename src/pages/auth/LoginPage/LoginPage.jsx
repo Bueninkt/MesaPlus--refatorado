@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button, Card, Input, PasswordInput, Select } from '../../../components/ui';
+import { Badge, Button, Card, Input, PasswordInput, Select } from '../../../components/ui';
 import { DEFAULT_ROUTE_BY_ROLE, ROLE_LABELS } from '../../../config/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 import { loginSchema, USER_ROLES } from '../../../schemas/authSchemas';
@@ -58,13 +58,18 @@ export function LoginPage() {
 
   return (
     <Card
+      variant="auth"
+      padding="lg"
+      headerBadge={<Badge variant="mint">Acesso à Plataforma</Badge>}
       title="Entrar no MesaPlus"
-      subtitle="Acesse sua conta para doar ou reservar alimentos."
+      subtitle="Acesse sua conta para publicar doações ou reservar alimentos disponíveis."
       footer={
         <div className={styles.footerLinks}>
-          <Link to="/recuperar-senha">Esqueci minha senha</Link>
           <span>
-            Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+            Ainda não tem uma conta?{' '}
+            <Link to="/cadastro" className={styles.brandLink}>
+              Cadastre-se gratuitamente
+            </Link>
           </span>
         </div>
       }
@@ -87,15 +92,23 @@ export function LoginPage() {
           error={errors.email?.message}
           {...register('email')}
         />
-        <PasswordInput
-          label="Senha"
-          autoComplete="current-password"
-          placeholder="Digite sua senha"
-          maxLength={14}
-          error={errors.senha?.message}
-          {...register('senha')}
-        />
-        <Button type="submit" isLoading={isSubmitting} fullWidth>
+        <div className={styles.passwordBlock}>
+          <PasswordInput
+            label="Senha"
+            autoComplete="current-password"
+            placeholder="Digite sua senha"
+            maxLength={14}
+            error={errors.senha?.message}
+            {...register('senha')}
+          />
+          <div className={styles.forgotRow}>
+            <Link to="/recuperar-senha" className={styles.forgotLink}>
+              Esqueci minha senha
+            </Link>
+          </div>
+        </div>
+
+        <Button type="submit" variant="brand" size="lg" isLoading={isSubmitting} fullWidth>
           {isSubmitting ? 'Entrando...' : 'Entrar'}
         </Button>
       </form>

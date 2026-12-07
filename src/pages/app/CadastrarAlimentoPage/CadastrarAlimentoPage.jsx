@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { AlimentoForm } from '../../../components/domain/AlimentoForm/AlimentoForm';
-import { Button, Card } from '../../../components/ui';
+import { Badge, Button, Card } from '../../../components/ui';
 import { alimentosService } from '../../../services/alimentosService';
 import styles from './CadastrarAlimentoPage.module.css';
 
@@ -26,25 +26,25 @@ export function CadastrarAlimentoPage() {
 
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
+      <div className={styles.topRow}>
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={() => navigate('/app/empresa/alimentos')}
-          className={styles.backButton}
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft size={15} aria-hidden="true" />
           Voltar para Meus Alimentos
         </Button>
+      </div>
 
-        <h1 className={styles.title}>Cadastrar Alimento</h1>
-        <p className={styles.subtitle}>
-          Preencha as informações do alimento disponível para doação.
-        </p>
-      </header>
-
-      <Card padding="lg">
+      <Card
+        variant="auth"
+        padding="lg"
+        headerBadge={<Badge variant="sky">Novo Lote Solidário</Badge>}
+        title="Cadastrar Alimento"
+        subtitle="Preencha os dados de validade, peso, estoque e foto para disponibilizar o lote no catálogo."
+      >
         <AlimentoForm
           mode="create"
           onSubmit={handleCreate}

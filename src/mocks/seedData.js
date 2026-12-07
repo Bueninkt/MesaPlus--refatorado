@@ -1,3 +1,5 @@
+import { SEED_MEDIA } from '../config/mediaPresets';
+
 function formatIsoDateOffset(daysFromToday) {
   const date = new Date();
   date.setDate(date.getDate() + daysFromToday);
@@ -44,7 +46,10 @@ export function createSeedData() {
       cnpjMei: '11222333000181',
       telefone: '1133445566',
       endereco: 'Rua das Flores, 120 - Centro, São Paulo - SP',
-      foto: null,
+      foto: {
+        url: SEED_MEDIA.empresas.paoDourado,
+        publicId: 'mesaplus/seed/empresa-1',
+      },
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -56,7 +61,10 @@ export function createSeedData() {
       cnpjMei: '11444777000161',
       telefone: '1134567890',
       endereco: 'Av. Paulista, 890 - Bela Vista, São Paulo - SP',
-      foto: null,
+      foto: {
+        url: SEED_MEDIA.empresas.terraViva,
+        publicId: 'mesaplus/seed/empresa-2',
+      },
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -68,7 +76,10 @@ export function createSeedData() {
       cnpjMei: '33000167000101',
       telefone: '11998877665',
       endereco: 'Rua Vergueiro, 450 - Liberdade, São Paulo - SP',
-      foto: null,
+      foto: {
+        url: SEED_MEDIA.empresas.bomPreco,
+        publicId: 'mesaplus/seed/empresa-3',
+      },
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -135,7 +146,10 @@ export function createSeedData() {
       peso: 500,
       tipoPesoId: 2,
       categoriaIds: [2],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.paesFranceses,
+        publicId: 'mesaplus/seed/alimento-1',
+      },
       status: 'disponivel',
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -150,7 +164,10 @@ export function createSeedData() {
       peso: 3,
       tipoPesoId: 1,
       categoriaIds: [1],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.macaGala,
+        publicId: 'mesaplus/seed/alimento-2',
+      },
       status: 'disponivel',
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -165,7 +182,10 @@ export function createSeedData() {
       peso: 2.5,
       tipoPesoId: 1,
       categoriaIds: [1],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.tomatesItalianos,
+        publicId: 'mesaplus/seed/alimento-3',
+      },
       status: 'disponivel',
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -180,7 +200,10 @@ export function createSeedData() {
       peso: 1,
       tipoPesoId: 3,
       categoriaIds: [3, 5],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.leiteIntegral,
+        publicId: 'mesaplus/seed/alimento-4',
+      },
       status: 'disponivel',
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -195,7 +218,10 @@ export function createSeedData() {
       peso: 5,
       tipoPesoId: 1,
       categoriaIds: [4, 6],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.arrozTipo1,
+        publicId: 'mesaplus/seed/alimento-5',
+      },
       status: 'disponivel',
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -210,7 +236,10 @@ export function createSeedData() {
       peso: 1,
       tipoPesoId: 5,
       categoriaIds: [2],
-      imagem: null,
+      imagem: {
+        url: SEED_MEDIA.alimentos.boloDeMilho,
+        publicId: 'mesaplus/seed/alimento-6',
+      },
       status: 'esgotado',
       createdAt: nowIso,
       updatedAt: nowIso,

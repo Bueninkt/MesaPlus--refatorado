@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   createAlimentoSchema,
@@ -198,7 +199,7 @@ export function AlimentoForm({
         />
 
         <Select
-          label="Unidade de peso"
+          label="Tipo de peso"
           placeholder="Selecione..."
           options={tipoPesoOptions}
           error={errors.tipoPesoId?.message}
@@ -238,6 +239,7 @@ export function AlimentoForm({
                         onChange={() => toggleCategory(categoria.id)}
                         className={styles.checkbox}
                       />
+                      {checked && <Check size={14} aria-hidden="true" />}
                       <span>{categoria.nome}</span>
                     </label>
                   );
@@ -282,11 +284,16 @@ export function AlimentoForm({
 
       <div className={styles.actions}>
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
             Cancelar
           </Button>
         )}
-        <Button type="submit" isLoading={isSubmitting || externalSubmitting} disabled={isUploadingImage}>
+        <Button
+          type="submit"
+          variant="brand"
+          isLoading={isSubmitting || externalSubmitting}
+          disabled={isUploadingImage}
+        >
           {isUploadingImage ? 'Aguardando upload...' : resolvedSubmitLabel}
         </Button>
       </div>

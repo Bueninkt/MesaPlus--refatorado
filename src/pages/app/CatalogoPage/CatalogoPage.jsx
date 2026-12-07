@@ -6,7 +6,7 @@ import { AlimentoModal } from '../../../components/domain/AlimentoModal/Alimento
 import { CarrosselEmpresas } from '../../../components/domain/CarrosselEmpresas/CarrosselEmpresas';
 import { EmpresaModal } from '../../../components/domain/EmpresaModal/EmpresaModal';
 import { FiltrosCatalogo } from '../../../components/domain/FiltrosCatalogo/FiltrosCatalogo';
-import { Button, EmptyState, Pagination, Spinner } from '../../../components/ui';
+import { Badge, Button, EmptyState, Pagination, Spinner } from '../../../components/ui';
 import { useAuth } from '../../../hooks/useAuth';
 import { useDebounce } from '../../../hooks/useDebounce';
 import { usePagination } from '../../../hooks/usePagination';
@@ -162,11 +162,13 @@ export function CatalogoPage() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <div>
+        <div className={styles.headerText}>
+          <Badge variant="sky">Catálogo Solidário</Badge>
           <h1 className={styles.title}>Catálogo de Alimentos</h1>
           <p className={styles.subtitle}>
             {user?.nome ? `Olá, ${user.nome}. ` : ''}
-            Explore empresas parceiras e encontre alimentos disponíveis para retirada.
+            Explore estabelecimentos parceiros e reserve alimentos frescos dentro do prazo de
+            validade.
           </p>
         </div>
       </header>
@@ -190,7 +192,7 @@ export function CatalogoPage() {
 
       <section className={styles.catalogSection} aria-label="Alimentos disponíveis">
         <div className={styles.catalogHeader}>
-          <h2 className={styles.sectionTitle}>Alimentos Disponíveis</h2>
+          <h2 className={styles.sectionTitle}>Lotes Disponíveis</h2>
           {!isLoadingAlimentos && !alimentosError && (
             <span className={styles.resultCount}>
               {totalItems} {totalItems === 1 ? 'alimento encontrado' : 'alimentos encontrados'}
@@ -210,7 +212,7 @@ export function CatalogoPage() {
             <p className={styles.errorText}>{alimentosError}</p>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={async () => {
                 const response = await fetchAlimentos();
                 if (response) {
@@ -226,7 +228,7 @@ export function CatalogoPage() {
 
         {!isLoadingAlimentos && !alimentosError && alimentos.length === 0 && (
           <EmptyState
-            icon={<PackageSearch size={40} aria-hidden="true" />}
+            icon={<PackageSearch size={32} aria-hidden="true" />}
             title={
               hasActiveFilters
                 ? 'Nenhum alimento corresponde aos filtros'
@@ -239,7 +241,7 @@ export function CatalogoPage() {
             }
             action={
               hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={handleResetFilters}>
+                <Button type="button" variant="secondary" onClick={handleResetFilters}>
                   <RotateCcw size={15} aria-hidden="true" />
                   Limpar filtros
                 </Button>

@@ -1,41 +1,174 @@
 /*
- * Tokens CSS neutros (base provisória da Fase 01).
- * A identidade visual definitiva do Design System será aplicada na Fase 09.
+ * Design System — MesaPlus v2
+ * Identidade Editorial: Bevel Light + Esmeralda MesaPlus
+ * 100% CSS Custom Properties consumidas por CSS Modules (zero Tailwind)
  */
 :root {
-  /* Cores neutras e semânticas básicas */
-  --color-bg: #ffffff;
-  --color-surface: #f9fafb;
-  --color-surface-muted: #f3f4f6;
-  --color-border: #d1d5db;
-  --color-border-strong: #9ca3af;
+  /* ---------------- Superfícies ---------------- */
+  --color-bg-base: #ffffff;
+  --color-bg-subtle: #f5f8fc;
+  --color-bg-muted: #ebf0f8;
+  --color-bg-dark: #1f2025;
+  --color-bg-dark-elevated: #282a31;
 
-  --color-text: #111827;
-  --color-text-muted: #4b5563;
-  --color-text-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f5f8fc;
+  --color-surface-muted: #ebf0f8;
+  --color-surface-glass: rgba(255, 255, 255, 0.8);
+  --color-surface-glass-strong: rgba(255, 255, 255, 0.9);
+  --color-surface-dark-glass: rgba(255, 255, 255, 0.06);
+  --color-overlay-backdrop: rgba(0, 0, 0, 0.45);
 
-  --color-accent: #1f2937;
-  --color-accent-hover: #374151;
+  /* ---------------- Tinta / Texto (WCAG AA) ---------------- */
+  --color-ink-primary: #1f2025;
+  --color-ink-secondary: #4a5568;
+  --color-ink-muted: #596579;
+  --color-ink-inverse: #ffffff;
+  --color-ink-dark-muted: rgba(255, 255, 255, 0.74);
 
-  --color-success: #15803d;
-  --color-success-bg: #f0fdf4;
-  --color-error: #b91c1c;
-  --color-error-bg: #fef2f2;
-  --color-warning: #a16207;
-  --color-warning-bg: #fefce8;
+  /* ---------------- Marca & Pastéis Editoriais ---------------- */
+  --color-brand-primary: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-soft: #e6f5f2;
+  --color-brand-border: rgba(15, 118, 110, 0.24);
 
-  /* Tipografia */
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-pastel-sky: #dcecfc;
+  --color-pastel-sky-strong: #1e4268;
+  --color-pastel-mint: #96c9be;
+  --color-pastel-amber: #f7cf2d;
+  --color-terracotta: #7c3224;
+  --color-terracotta-hover: #64261b;
+  --color-terracotta-soft: #fdf2f0;
+  --color-terracotta-border: rgba(124, 50, 36, 0.24);
+  --color-mauve: #8d4c4e;
+  --color-mauve-soft: #f9eff0;
+  --color-ochre: #d97706;
+  --color-ochre-strong: #92400e;
+  --color-ochre-soft: #fef6dc;
+
+  --color-selection-bg: #dcecfc;
+
+  /* ---------------- Estados Semânticos ---------------- */
+  --color-status-success: #0f766e;
+  --color-status-success-bg: #e6f5f2;
+  --color-status-warning: #92400e;
+  --color-status-warning-accent: #d97706;
+  --color-status-warning-bg: #fef6dc;
+  --color-status-danger: #7c3224;
+  --color-status-danger-bg: #fdf2f0;
+  --color-status-info: #1e3a5f;
+  --color-status-info-bg: #dcecfc;
+  --color-status-neutral: #475569;
+  --color-status-neutral-bg: #ebf0f8;
+
+  /* ---------------- Gradientes Editoriais (Protótipo Bevel Light) ---------------- */
+  --gradient-hero-aura:
+    radial-gradient(
+      ellipse 75% 55% at 50% 42%,
+      rgba(150, 201, 190, 0.42) 0%,
+      rgba(220, 236, 252, 0.65) 42%,
+      rgba(255, 255, 255, 0) 76%
+    ),
+    radial-gradient(circle at 20% 25%, rgba(220, 236, 252, 0.85) 0%, transparent 50%),
+    radial-gradient(circle at 82% 30%, rgba(247, 207, 45, 0.22) 0%, transparent 45%),
+    linear-gradient(180deg, #f4f9fe 0%, #ffffff 100%);
+  --gradient-dark-section:
+    radial-gradient(circle at 50% 0%, rgba(150, 201, 190, 0.16) 0%, transparent 52%),
+    radial-gradient(circle at 15% 80%, rgba(220, 236, 252, 0.08) 0%, transparent 45%),
+    #1f2025;
+  --gradient-dark-card: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  --gradient-security-banner:
+    radial-gradient(
+      ellipse 65% 80% at 50% 100%,
+      rgba(15, 118, 110, 0.42) 0%,
+      rgba(15, 118, 110, 0.12) 48%,
+      rgba(20, 22, 26, 0) 78%
+    ),
+    linear-gradient(180deg, #17191e 0%, #11191a 100%);
+  --gradient-role-sky: linear-gradient(180deg, rgba(220, 236, 252, 0.55) 0%, #ffffff 100%);
+  --gradient-role-mint: linear-gradient(180deg, rgba(150, 201, 190, 0.35) 0%, #ffffff 100%);
+  --gradient-role-amber: linear-gradient(180deg, rgba(247, 207, 45, 0.22) 0%, #ffffff 100%);
+  --gradient-bento-problema: linear-gradient(
+    90deg,
+    rgba(220, 236, 252, 0.75) 0%,
+    #f5f8fc 50%,
+    rgba(220, 236, 252, 0.4) 100%
+  );
+  --gradient-bento-beneficios: linear-gradient(
+    90deg,
+    rgba(150, 201, 190, 0.3) 0%,
+    #f5f8fc 50%,
+    rgba(150, 201, 190, 0.2) 100%
+  );
+  --gradient-bento-parceiros: linear-gradient(
+    90deg,
+    rgba(247, 207, 45, 0.18) 0%,
+    #f5f8fc 50%,
+    rgba(220, 236, 252, 0.45) 100%
+  );
+  --gradient-faq-visual: linear-gradient(
+    135deg,
+    rgba(220, 236, 252, 0.6) 0%,
+    #f5f8fc 50%,
+    rgba(150, 201, 190, 0.35) 100%
+  );
+
+  /* ---------------- Bordas e Foco ---------------- */
+  --color-border-subtle: rgba(31, 32, 37, 0.07);
+  --color-border-default: #dde5f0;
+  --color-border-strong: #c3cfdf;
+  --color-border-dark: rgba(255, 255, 255, 0.12);
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.18);
+  --focus-ring-danger: 0 0 0 3px rgba(124, 50, 36, 0.16);
+
+  /* ---------------- Tipografia ---------------- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
+  --text-display: clamp(2.25rem, 4.6vw, 3.75rem);
+  --text-h1: clamp(1.75rem, 3vw, 2.5rem);
+  --text-h2: clamp(1.5rem, 2.5vw, 2.125rem);
+  --text-h3: clamp(1.125rem, 1.6vw, 1.375rem);
   --text-2xl: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-lg: 1.125rem;
+  --text-base: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+  --text-2xs: 0.6875rem;
 
-  /* Espaçamento */
+  --tracking-display: -0.035em;
+  --tracking-tight: -0.03em;
+  --tracking-heading: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+
+  /* ---------------- Raios (10px a 36px + pill) ---------------- */
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-card-sm: 22px;
+  --radius-card: 24px;
+  --radius-xl: 28px;
+  --radius-bento: 32px;
+  --radius-2xl: 36px;
+  --radius-full: 9999px;
+
+  /* ---------------- Sombras ---------------- */
+  --shadow-xs: 0 1px 2px rgba(31, 32, 37, 0.04);
+  --shadow-sm: 0 4px 12px rgba(31, 32, 37, 0.05);
+  --shadow-card: 0 8px 24px -6px rgba(31, 32, 37, 0.06), 0 2px 6px -1px rgba(31, 32, 37, 0.03);
+  --shadow-hover: 0 16px 36px -8px rgba(31, 32, 37, 0.11), 0 4px 12px -2px rgba(31, 32, 37, 0.05);
+  --shadow-modal: 0 24px 56px -12px rgba(31, 32, 37, 0.22), 0 8px 20px -4px rgba(31, 32, 37, 0.08);
+  --shadow-toast: 0 14px 34px -6px rgba(31, 32, 37, 0.14), 0 4px 10px -2px rgba(31, 32, 37, 0.06);
+  --shadow-stage-floor: 0 34px 68px -16px rgba(31, 32, 37, 0.22);
+
+  /* ---------------- Espaçamento e Containers ---------------- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -45,17 +178,40 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
 
-  /* Bordas */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-full: 9999px;
+  --container-public: 1200px;
+  --container-app: 1440px;
+  --container-narrow: 840px;
+  --header-height: 64px;
 
-  /* Camadas (z-index) */
+  /* ---------------- Movimento e Camadas ---------------- */
+  --ease-bevel: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+  --duration-slow: 420ms;
+
   --z-base: 1;
   --z-dropdown: 100;
   --z-sticky: 200;
+  --z-drawer: 260;
   --z-modal: 300;
   --z-toast: 400;
+
+  /* ---------------- Aliases de Compatibilidade ---------------- */
+  --color-bg: var(--color-bg-base);
+  --color-border: var(--color-border-default);
+  --color-text: var(--color-ink-primary);
+  --color-text-muted: var(--color-ink-secondary);
+  --color-text-inverse: var(--color-ink-inverse);
+  --color-accent: var(--color-brand-primary);
+  --color-accent-hover: var(--color-brand-hover);
+  --color-success: var(--color-status-success);
+  --color-success-bg: var(--color-status-success-bg);
+  --color-error: var(--color-status-danger);
+  --color-error-bg: var(--color-status-danger-bg);
+  --color-warning: var(--color-status-warning);
+  --color-warning-bg: var(--color-status-warning-bg);
 }

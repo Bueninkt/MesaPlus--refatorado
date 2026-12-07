@@ -31,7 +31,7 @@ export function Button({
       {...rest}
     >
       {isLoading && <Spinner size="sm" label="Processando..." />}
-      <span>{children}</span>
+      <span className={styles.content}>{children}</span>
     </button>
   );
 }

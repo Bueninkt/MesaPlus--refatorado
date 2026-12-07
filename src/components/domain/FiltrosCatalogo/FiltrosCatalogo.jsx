@@ -1,6 +1,6 @@
 import { Filter, RotateCcw, Search, X } from 'lucide-react';
 import { formatDateBR } from '../../../utils/formatters';
-import { Badge, Button, Card, Input, Select } from '../../ui';
+import { Badge, Card, Input, Select } from '../../ui';
 import styles from './FiltrosCatalogo.module.css';
 
 export function FiltrosCatalogo({
@@ -77,33 +77,39 @@ export function FiltrosCatalogo({
     <Card padding="md" className={styles.wrapper}>
       <div className={styles.header}>
         <div className={styles.titleRow}>
-          <Filter size={16} aria-hidden="true" />
+          <span className={styles.filterIconWrap} aria-hidden="true">
+            <Filter size={15} />
+          </span>
           <h2 className={styles.title}>Filtrar alimentos</h2>
           {activeCount > 0 && (
-            <Badge variant="neutral">
+            <Badge variant="mint">
               {activeCount} {activeCount === 1 ? 'ativo' : 'ativos'}
             </Badge>
           )}
         </div>
 
-        {activeCount > 0 && (
-          <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-            <RotateCcw size={14} aria-hidden="true" />
-            Limpar filtros
-          </Button>
-        )}
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={activeCount === 0}
+          className={styles.clearButton}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>Limpar</span>
+        </button>
       </div>
 
       <div className={styles.grid}>
         <div className={styles.searchField}>
           <Input
-            label="Buscar"
+            label="Buscar alimento ou empresa"
             type="search"
             value={safeFilters.busca}
             onChange={(event) => updateField('busca', event.target.value)}
-            placeholder="Nome do alimento, descrição ou empresa..."
+            placeholder="Ex.: pão francês, maçã, Terra Viva..."
+            className={styles.searchInput}
           />
-          <Search size={15} aria-hidden="true" className={styles.searchIcon} />
+          <Search size={16} aria-hidden="true" className={styles.searchIcon} />
         </div>
 
         <Select

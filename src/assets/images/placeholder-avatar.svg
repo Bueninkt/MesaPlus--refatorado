@@ -1,5 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Avatar padrão">
-  <rect width="120" height="120" rx="60" fill="#E5E7EB" />
-  <circle cx="60" cy="46" r="20" fill="#9CA3AF" />
-  <path d="M24 104c4-20 19-30 36-30s32 10 36 30" fill="#9CA3AF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Avatar padrão MesaPlus">
+  <rect width="160" height="160" rx="80" fill="#EBF0F8" />
+  <circle cx="80" cy="80" r="64" fill="#E6F5F2" />
+  <circle cx="80" cy="62" r="22" fill="#0F766E" fill-opacity="0.22" stroke="#0F766E" stroke-width="3" />
+  <path
+    d="M40 128c5.5-20.5 21.5-32 40-32s34.5 11.5 40 32"
+    fill="#0F766E"
+    fill-opacity="0.16"
+    stroke="#0F766E"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
 </svg>

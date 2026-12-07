@@ -7,7 +7,20 @@ function App() {
   return (
     <AuthProvider>
       <RouterProvider router={router} />
-      <Toaster position="top-right" richColors />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          classNames: {
+            toast: 'mesaplus-toast',
+            title: 'mesaplus-toast-title',
+            description: 'mesaplus-toast-description',
+            success: 'mesaplus-toast-success',
+            error: 'mesaplus-toast-error',
+            warning: 'mesaplus-toast-warning',
+            info: 'mesaplus-toast-info',
+          },
+        }}
+      />
     </AuthProvider>
   );
 }

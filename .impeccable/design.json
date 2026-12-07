@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T19:00:00.000Z",
+  "title": "Design System: Mesa+",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Market Evergreen",
+        "canonical": "#0F5A3C",
+        "tonalRamp": ["#06281A", "#0B462E", "#0F5A3C", "#187952", "#2D9B6E", "#6EC49E", "#B6E3CE", "#E7F3ED"]
+      },
+      "secondary-terracotta": {
+        "role": "secondary",
+        "displayName": "Terracotta Hearth",
+        "canonical": "#A54324",
+        "tonalRamp": ["#3B1509", "#692814", "#A54324", "#C65A38", "#DE8062", "#EEB09B", "#F7D5C9", "#FCEEE9"]
+      },
+      "tertiary-ochre": {
+        "role": "tertiary",
+        "displayName": "Honey Ochre",
+        "canonical": "#B45309",
+        "tonalRamp": ["#421D03", "#783506", "#B45309", "#D97706", "#F59E0B", "#FCD34D", "#FDE68A", "#FEF5E7"]
+      },
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Linen Canvas",
+        "canonical": "#FAF8F4",
+        "tonalRamp": ["#16211C", "#333E38", "#525E57", "#8B938B", "#B8AEA0", "#DDD6CA", "#F3EFE8", "#FAF8F4"]
+      },
+      "ink-forest": {
+        "role": "neutral",
+        "displayName": "Forest Charcoal",
+        "canonical": "#16211C",
+        "tonalRamp": ["#0D1411", "#16211C", "#26342D", "#3E4D45", "#525E57", "#7D8881", "#B5BEB8", "#E6EAE7"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Editorial",
+        "purpose": "Hero da LandingPage e chamadas institucionais principais."
+      },
+      "headline": {
+        "displayName": "Page Headline",
+        "purpose": "Títulos h1 de páginas autenticadas e h2 de seções institucionais."
+      },
+      "title": {
+        "displayName": "Card & Modal Title",
+        "purpose": "Nomes de alimentos, empresas parceiras e cabeçalhos de modais."
+      },
+      "body": {
+        "displayName": "UI & Reading Body",
+        "purpose": "Texto corrido, formulários, descrições e mensagens de sistema."
+      },
+      "label": {
+        "displayName": "Semantic Label & Metadata",
+        "purpose": "Badges de perecibilidade, categorias, tags de perfil e contadores."
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting-subtle",
+        "value": "0 1px 2px rgba(22, 33, 28, 0.04)",
+        "purpose": "Ancoragem discreta opcional em cartões e barras fixas."
+      },
+      {
+        "name": "interactive-lift",
+        "value": "0 8px 20px -4px rgba(22, 33, 28, 0.09), 0 2px 6px -1px rgba(22, 33, 28, 0.05)",
+        "purpose": "Elevação responsiva ao hover/focus-within em AlimentoCard e EmpresaCard."
+      },
+      {
+        "name": "modal-dialog",
+        "value": "0 20px 44px -8px rgba(22, 33, 28, 0.18), 0 4px 12px -2px rgba(22, 33, 28, 0.08)",
+        "purpose": "Diálogos modais sobrepostos e gaveta de navegação mobile."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out- crisp",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Curva padrão rápida (150ms-180ms) para hover, foco, abertura de modal e gaveta mobile."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação conclusiva principal em pílula com verde Market Evergreen.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Reservar alimento</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #0F5A3C; color: #FFFFFF; padding: 10px 20px; min-height: 42px; border: 1px solid transparent; border-radius: 9999px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1), transform 0.12s ease; } .ds-btn-primary:hover { background: #0B462E; } .ds-btn-primary:focus-visible { outline: 2px solid #0F5A3C; outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.99); }"
+    },
+    {
+      "name": "Secondary Oat Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação paralela ou neutra sobre superfície Pantry Oat.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Limpar filtros</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #F3EFE8; color: #16211C; padding: 10px 20px; min-height: 42px; border: 1px solid #DDD6CA; border-radius: 9999px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 0.16s ease, border-color 0.16s ease; } .ds-btn-secondary:hover { background: #E8E1D5; border-color: #B8AEA0; } .ds-btn-secondary:focus-visible { outline: 2px solid #0F5A3C; outline-offset: 2px; }"
+    },
+    {
+      "name": "Pantry Form Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Campo de texto acessível com halo suave Market Evergreen ao focar.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-busca\">Buscar alimento ou empresa</label><input id=\"ds-busca\" class=\"ds-input\" type=\"text\" placeholder=\"Ex.: Pão integral, Padaria Sol...\" /></div>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-label { font-size: 0.875rem; font-weight: 600; color: #16211C; } .ds-input { width: 100%; min-height: 42px; padding: 10px 14px; background: #FFFFFF; color: #16211C; border: 1px solid #B8AEA0; border-radius: 10px; font-size: 0.9375rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input::placeholder { color: #525E57; opacity: 0.8; } .ds-input:hover { border-color: #8E8477; } .ds-input:focus-visible { outline: none; border-color: #0F5A3C; box-shadow: 0 0 0 3px rgba(15, 90, 60, 0.16); }"
+    },
+    {
+      "name": "Perishability Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-available",
+      "description": "Pílulas semânticas para disponibilidade, alerta de vencimento e lote vencido.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-ok\">Disponível</span><span class=\"ds-badge ds-badge-warn\">Vence amanhã</span><span class=\"ds-badge ds-badge-err\">Vencido</span></div>",
+      "css": ".ds-badge-row { display: flex; flex-wrap: wrap; gap: 8px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; border: 1px solid transparent; } .ds-badge-ok { background: #E8F6EE; color: #146C43; border-color: #B7E4C7; } .ds-badge-warn { background: #FEF5E7; color: #B45309; border-color: #FCD34D; } .ds-badge-err { background: #FDECEC; color: #A52A2A; border-color: #F5B7B1; }"
+    },
+    {
+      "name": "Food Rescue Card (AlimentoCard)",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Cartão de alimento com status de validade, empresa doadora e métricas tabulares.",
+      "html": "<article class=\"ds-food-card\" tabindex=\"0\"><div class=\"ds-food-thumb\"><span class=\"ds-food-status\">Disponível</span></div><div class=\"ds-food-body\"><h3 class=\"ds-food-title\">Cesta de Hortifruti Orgânico</h3><p class=\"ds-food-company\">Mercado Raiz Viva</p><div class=\"ds-food-meta\"><span>Validade: <strong>08/12/2026</strong></span><span>Estoque: <strong>6 un (3,0 kg)</strong></span></div></div></article>",
+      "css": ".ds-food-card { max-width: 300px; background: #FFFFFF; border: 1px solid #DDD6CA; border-radius: 16px; overflow: hidden; font-family: 'Public Sans', system-ui, sans-serif; box-shadow: 0 1px 2px rgba(22, 33, 28, 0.04); transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s cubic-bezier(0.2, 0, 0, 1), border-color 0.18s ease; cursor: pointer; } .ds-food-card:hover, .ds-food-card:focus-visible { transform: translateY(-2px); border-color: #B8AEA0; box-shadow: 0 8px 20px -4px rgba(22, 33, 28, 0.09), 0 2px 6px -1px rgba(22, 33, 28, 0.05); outline: none; } .ds-food-thumb { position: relative; height: 140px; background: linear-gradient(135deg, #F3EFE8 0%, #E7F3ED 100%); } .ds-food-status { position: absolute; top: 10px; right: 10px; background: #E8F6EE; color: #146C43; border: 1px solid #B7E4C7; border-radius: 9999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; } .ds-food-body { padding: 16px; display: grid; gap: 8px; } .ds-food-title { margin: 0; font-size: 1.0625rem; font-weight: 600; color: #16211C; line-height: 1.3; } .ds-food-company { margin: 0; font-size: 0.8125rem; color: #525E57; } .ds-food-meta { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #F3EFE8; font-size: 0.8125rem; color: #525E57; font-variant-numeric: tabular-nums; } .ds-food-meta strong { color: #16211C; }"
+    },
+    {
+      "name": "Unified App Navbar",
+      "kind": "nav",
+      "refersTo": "card-default",
+      "description": "Barra superior clara com links em pílula e identificador de perfil.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\">Mesa+</span><div class=\"ds-nav-links\"><a class=\"ds-nav-link ds-active\" href=\"#catalogo\">Catálogo</a><a class=\"ds-nav-link\" href=\"#pedidos\">Meus Pedidos</a><a class=\"ds-nav-link\" href=\"#favoritos\">Favoritos</a></div><span class=\"ds-role-pill\">ONG</span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; background: #FFFFFF; border: 1px solid #DDD6CA; border-radius: 14px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-nav-brand { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 1.25rem; color: #0F5A3C; } .ds-nav-links { display: flex; gap: 6px; } .ds-nav-link { padding: 7px 14px; border-radius: 9999px; font-size: 0.875rem; font-weight: 500; color: #525E57; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; } .ds-nav-link:hover { background: #F3EFE8; color: #16211C; } .ds-nav-link.ds-active { background: #E7F3ED; color: #0F5A3C; font-weight: 600; } .ds-role-pill { background: #FCEEE9; color: #A54324; border-radius: 9999px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Despensa Comunitária Ensolarada (The Sunlit Community Pantry)",
+    "overview": "O sistema visual do Mesa+ trata a redistribuição de alimentos excedentes com a mesma frescura, dignidade e clareza editorial de uma mercearia orgânica contemporânea e de um catálogo socioambiental transparente — ancorado nas referências curadas via Inspo MCP (goodeggs.com, ecologi.com/impact-shop e cooking.nytimes.com). Em vez de fundos escuros pesados, estética corporativa cinza-hospitalar ou aparência assistencialista improvisada, a interface respira sobre superfícies claras aquecidas como papel de padaria e linho cru, onde a fotografia real do alimento, a empresa parceira e a data de validade conduzem o olhar sem ruído.\n\nO sistema opera em dois registros complementares sob a mesma gramática: nas páginas públicas e institucionais (Persuade / Read), a tipografia serifada editorial (Source Serif 4) e o ritmo espaçado constroem acolhimento humano e confiança na causa; nas superfícies autenticadas de catálogo, reservas e gestão de lotes (Operate), a interface recua para dar protagonismo à escaneabilidade rápida com Public Sans, cartões brancos nítidos, pílulas táteis e semântica rigorosa de perecibilidade.",
+    "keyCharacteristics": [
+      "Light Mode orgânico e acolhedor: Base creme-linho aquecida sobre a qual cartões brancos puros destacam alimentos e formulários por contraste tonal suave, nunca por excesso de sombras.",
+      "Editorial na mensagem, cirúrgico na operação: Títulos institucionais em Source Serif 4 trazem calor humano; toda a operação diária usa Public Sans com números tabulares.",
+      "Semântica viva de perecibilidade: Verde-mercado, ocre-mel e terracota-maturada comunicam disponibilidade, atenção ao vencimento e esgotamento com contraste WCAG AA garantido.",
+      "Geometria de mercado fresco: Contêineres e cartões usam cantos macios moderados (10px a 16px), enquanto botões primários, tags de categoria e selos de status assumem formato pílula (9999px)."
+    ],
+    "rules": [
+      {
+        "name": "The Pantry Paper Rule",
+        "body": "Nunca use cinzas azulados frios (#F3F4F6, #1F2937) em planos de fundo ou bordas; todo neutro carrega um subtom quente de aveia/linho ou carvão-oliva para preservar o apetite visual em torno dos alimentos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Freshness Traffic-Light Rule",
+        "body": "Cores saturadas de status (status-available, status-expiring, status-expired) são exclusivas para comunicar estado real de alimento, reserva ou validação de formulário — nunca como decoração aleatória em banners.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Evergreen CTA Rule",
+        "body": "Em qualquer viewport ou modal, apenas a ação conclusiva principal recebe preenchimento sólido em Market Evergreen; ações paralelas usam superfície neutra ou contorno.",
+        "section": "colors"
+      },
+      {
+        "name": "The Editorial Threshold Rule",
+        "body": "Source Serif 4 nunca desce abaixo de 20px nem entra em botões, inputs, tabelas de metadados, badges ou modais operacionais; abaixo desse limiar, Public Sans assume 100% da interface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Pantry Rule",
+        "body": "Quantidades de estoque, seletores + / - de reserva, pesos (kg, g, L, un) e datas de validade (DD/MM/AAAA) usam sempre font-variant-numeric: tabular-nums para alinhamento vertical imediato na leitura rápida.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Rest Rule",
+        "body": "Cartões em repouso nunca projetam sombras difusas grandes; a elevação perceptível surge apenas quando um elemento pode ser clicado e recebe ponteiro/foco, ou quando flutua sobre o documento (modais e toasts).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar exclusivamente variáveis semânticas de src/styles/tokens.css em todos os arquivos *.module.css, permitindo manutenção centralizada.",
+      "Do garantir versão de alto contraste do logotipo do Mesa+ sobre cabeçalhos claros (PublicLayout, AuthLayout, AppNavbar) e versão clara apenas sobre blocos institucionais escuros (se houver).",
+      "Do manter font-size >= 16px em <input>, <select> e <textarea> em viewports mobile (< 768px) para impedir zoom forçado do navegador móvel.",
+      "Do preservar alvos clicáveis mínimos de 44x44px em botões de carrossel, fechar modal, paginação, incrementar/decrementar quantidade e menu mobile.",
+      "Do usar lucide-react com strokeWidth={1.75} ou 2 consistente e aria-hidden=\"true\" quando acompanhado de rótulo textual."
+    ],
+    "donts": [
+      "Don't reintroduzir as cores antigas do legado (#1B4227 como fundo global escuro, zoom: 0.85 no html) ou a fonte cursiva Alex Brush.",
+      "Don't criar ou importar ícones em .png, referenciar arquivos de legacy-src/ ou usar URLs externas hardcoded de placeholder.",
+      "Don't aplicar gradientes roxos/azuis neon, glassmorphism pesado ou sombras coloridas estranhas ao universo alimentar e comunitário do produto.",
+      "Don't permitir que AppNavbar, FiltrosCatalogo ou EmpresaModal gerem barra de rolagem horizontal ou empilhamento quebrado em 360px–390px de largura."
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Check, Circle } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Card, Input, PasswordInput } from '../../../components/ui';
+import { Badge, Button, Card, Input, PasswordInput } from '../../../components/ui';
+import { getPasswordCriteria } from '../../../schemas/authSchemas';
 import { getCadastroSchema } from '../../../schemas/cadastroSchemas';
 import { authService } from '../../../services/authService';
 import { normalizeError } from '../../../utils/errors';
@@ -11,6 +13,8 @@ import styles from './CadastroPage.module.css';
 
 const PROFILE_CONFIG = {
   usuario: {
+    badgeLabel: 'Perfil · Pessoa Física',
+    badgeVariant: 'amber',
     title: 'Cadastro de Usuário',
     subtitle: 'Crie sua conta de pessoa física para reservar alimentos disponíveis.',
     nameLabel: 'Nome completo',
@@ -18,13 +22,17 @@ const PROFILE_CONFIG = {
     nameAutoComplete: 'name',
   },
   empresa: {
+    badgeLabel: 'Perfil · Empresa Doadora',
+    badgeVariant: 'sky',
     title: 'Cadastro de Empresa',
     subtitle: 'Cadastre sua empresa doadora para disponibilizar alimentos excedentes.',
     nameLabel: 'Nome da empresa',
-    namePlaceholder: 'Ex.: padaria artesanal do bairro',
+    namePlaceholder: 'Ex.: Padaria Artesanal do Bairro',
     nameAutoComplete: 'organization',
   },
   ong: {
+    badgeLabel: 'Perfil · ONG Beneficiária',
+    badgeVariant: 'mint',
     title: 'Cadastro de ONG',
     subtitle: 'Cadastre sua organização beneficiária para acessar doações.',
     nameLabel: 'Nome da ONG',
@@ -32,6 +40,14 @@ const PROFILE_CONFIG = {
     nameAutoComplete: 'organization',
   },
 };
+
+const PASSWORD_CHECKLIST = [
+  { key: 'length', label: '10 a 14 caracteres' },
+  { key: 'uppercase', label: 'Ao menos 1 letra maiúscula' },
+  { key: 'lowercase', label: 'Ao menos 1 letra minúscula' },
+  { key: 'specialChar', label: 'Ao menos 1 caractere especial (! @ # $ %)' },
+  { key: 'match', label: 'Senhas coincidem' },
+];
 
 function getDefaultValues(tipo) {
   const base = {
@@ -97,7 +113,11 @@ function CadastroForm({ tipo }) {
     reValidateMode: 'onChange',
   });
 
-  const senhaValue = useWatch({ control, name: 'senha' });
+  const [senhaValue, confirmarValue] = useWatch({
+    control,
+    name: ['senha', 'confirmarSenha'],
+  });
+  const criteria = getPasswordCriteria(senhaValue || '', confirmarValue || '');
 
   const telefoneField = register('telefone');
   const cpfField = tipo === 'usuario' ? register('cpf') : null;
@@ -132,119 +152,154 @@ function CadastroForm({ tipo }) {
 
   return (
     <Card
+      variant="auth"
+      padding="lg"
+      headerBadge={<Badge variant={config.badgeVariant}>{config.badgeLabel}</Badge>}
       title={config.title}
       subtitle={config.subtitle}
       footer={
         <div className={styles.footerLinks}>
-          <Link to="/cadastro">Trocar perfil de cadastro</Link>
+          <Link to="/cadastro" className={styles.switchLink}>
+            Trocar perfil de cadastro
+          </Link>
           <span>
-            Já tem conta? <Link to="/login">Entrar</Link>
+            Já tem conta?{' '}
+            <Link to="/login" className={styles.brandLink}>
+              Entrar
+            </Link>
           </span>
         </div>
       }
     >
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Input
-          label={config.nameLabel}
-          type="text"
-          autoComplete={config.nameAutoComplete}
-          placeholder={config.namePlaceholder}
-          maxLength={100}
-          error={errors.nome?.message}
-          {...register('nome')}
-        />
+        <div className={styles.grid}>
+          <div className={styles.fullSpan}>
+            <Input
+              label={config.nameLabel}
+              type="text"
+              autoComplete={config.nameAutoComplete}
+              placeholder={config.namePlaceholder}
+              maxLength={100}
+              error={errors.nome?.message}
+              {...register('nome')}
+            />
+          </div>
 
-        <Input
-          label="E-mail"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="seu@email.com"
-          maxLength={120}
-          error={errors.email?.message}
-          {...register('email')}
-        />
-
-        <Input
-          label="Telefone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="(11) 99999-9999"
-          maxLength={15}
-          error={errors.telefone?.message}
-          {...telefoneField}
-          onChange={(event) => {
-            event.target.value = maskPhone(event.target.value);
-            telefoneField.onChange(event);
-          }}
-        />
-
-        {tipo === 'usuario' && cpfField && (
           <Input
-            label="CPF"
-            type="text"
-            inputMode="numeric"
-            placeholder="000.000.000-00"
-            maxLength={14}
-            error={errors.cpf?.message}
-            {...cpfField}
+            label="E-mail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="seu@email.com"
+            maxLength={120}
+            error={errors.email?.message}
+            {...register('email')}
+          />
+
+          <Input
+            label="Telefone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="(11) 99999-9999"
+            maxLength={15}
+            error={errors.telefone?.message}
+            {...telefoneField}
             onChange={(event) => {
-              event.target.value = maskCPF(event.target.value);
-              cpfField.onChange(event);
+              event.target.value = maskPhone(event.target.value);
+              telefoneField.onChange(event);
             }}
           />
-        )}
 
-        {tipo === 'empresa' && cnpjField && (
-          <>
-            <Input
-              label="CNPJ / MEI"
-              type="text"
-              inputMode="numeric"
-              placeholder="00.000.000/0000-00"
-              maxLength={18}
-              error={errors.cnpjMei?.message}
-              {...cnpjField}
-              onChange={(event) => {
-                event.target.value = maskCNPJ(event.target.value);
-                cnpjField.onChange(event);
-              }}
-            />
+          {tipo === 'usuario' && cpfField && (
+            <div className={styles.fullSpan}>
+              <Input
+                label="CPF"
+                type="text"
+                inputMode="numeric"
+                placeholder="000.000.000-00"
+                maxLength={14}
+                error={errors.cpf?.message}
+                {...cpfField}
+                onChange={(event) => {
+                  event.target.value = maskCPF(event.target.value);
+                  cpfField.onChange(event);
+                }}
+              />
+            </div>
+          )}
 
-            <Input
-              label="Endereço"
-              type="text"
-              autoComplete="street-address"
-              placeholder="Rua, número, bairro, cidade - UF"
-              maxLength={150}
-              error={errors.endereco?.message}
-              {...register('endereco')}
-            />
-          </>
-        )}
+          {tipo === 'empresa' && cnpjField && (
+            <>
+              <Input
+                label="CNPJ / MEI"
+                type="text"
+                inputMode="numeric"
+                placeholder="00.000.000/0000-00"
+                maxLength={18}
+                error={errors.cnpjMei?.message}
+                {...cnpjField}
+                onChange={(event) => {
+                  event.target.value = maskCNPJ(event.target.value);
+                  cnpjField.onChange(event);
+                }}
+              />
 
-        <PasswordInput
-          label="Senha"
-          autoComplete="new-password"
-          placeholder="Crie uma senha forte"
-          maxLength={14}
-          showCriteria
-          criteriaValue={senhaValue}
-          error={errors.senha?.message}
-          {...register('senha')}
-        />
+              <Input
+                label="Endereço"
+                type="text"
+                autoComplete="street-address"
+                placeholder="Rua, número, bairro, cidade - UF"
+                maxLength={150}
+                error={errors.endereco?.message}
+                {...register('endereco')}
+              />
+            </>
+          )}
 
-        <PasswordInput
-          label="Confirmar senha"
-          autoComplete="new-password"
-          placeholder="Repita sua senha"
-          maxLength={14}
-          error={errors.confirmarSenha?.message}
-          {...register('confirmarSenha')}
-        />
+          <PasswordInput
+            label="Senha"
+            autoComplete="new-password"
+            placeholder="Crie uma senha forte"
+            maxLength={14}
+            error={errors.senha?.message}
+            {...register('senha')}
+          />
 
-        <Button type="submit" isLoading={isSubmitting} fullWidth>
+          <PasswordInput
+            label="Confirmar senha"
+            autoComplete="new-password"
+            placeholder="Repita sua senha"
+            maxLength={14}
+            error={errors.confirmarSenha?.message}
+            {...register('confirmarSenha')}
+          />
+        </div>
+
+        <div className={styles.criteriaCard}>
+          <span className={styles.criteriaHeading}>Requisitos de segurança da senha</span>
+          <ul className={styles.criteriaGrid} aria-label="Critérios da senha" aria-live="polite">
+            {PASSWORD_CHECKLIST.map(({ key, label }) => {
+              const met = Boolean(criteria[key]);
+              return (
+                <li
+                  key={key}
+                  className={`${styles.criteriaItem} ${met ? styles.criteriaMet : ''}`.trim()}
+                >
+                  {met ? (
+                    <Check size={15} aria-hidden="true" className={styles.checkIcon} />
+                  ) : (
+                    <Circle size={13} aria-hidden="true" className={styles.pendingIcon} />
+                  )}
+                  <span>{label}</span>
+                  <span className="sr-only">{met ? '(atendido)' : '(pendente)'}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <Button type="submit" variant="brand" size="lg" isLoading={isSubmitting} fullWidth>
           {isSubmitting ? 'Cadastrando...' : 'Criar conta'}
         </Button>
       </form>

@@ -4,7 +4,7 @@ import { Heart, Store } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmpresaCard } from '../../../components/domain/EmpresaCard/EmpresaCard';
 import { EmpresaModal } from '../../../components/domain/EmpresaModal/EmpresaModal';
-import { Button, EmptyState, Modal, Pagination, Spinner } from '../../../components/ui';
+import { Badge, Button, EmptyState, Modal, Pagination, Spinner } from '../../../components/ui';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePagination } from '../../../hooks/usePagination';
 import { favoritosService } from '../../../services/favoritosService';
@@ -110,7 +110,8 @@ export function FavoritosPage() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <div>
+        <div className={styles.headerText}>
+          <Badge variant="mint">Parceiros Salvos</Badge>
           <h1 className={styles.title}>Empresas Favoritas</h1>
           <p className={styles.subtitle}>
             {isLoading
@@ -137,7 +138,7 @@ export function FavoritosPage() {
           <p className={styles.errorText}>{loadError}</p>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={async () => {
               const response = await fetchFavoritos(page);
               if (response) {
@@ -153,11 +154,11 @@ export function FavoritosPage() {
 
       {!isLoading && !loadError && favoritos.length === 0 && (
         <EmptyState
-          icon={<Heart size={40} aria-hidden="true" />}
+          icon={<Heart size={32} aria-hidden="true" />}
           title="Nenhuma empresa favoritada"
           description="Salve suas empresas doadoras preferidas no catálogo para acompanhar novas doações com facilidade."
           action={
-            <Button type="button" onClick={() => navigate('/app/catalogo')}>
+            <Button type="button" variant="brand" onClick={() => navigate('/app/catalogo')}>
               Explorar empresas no catálogo
             </Button>
           }
@@ -203,7 +204,7 @@ export function FavoritosPage() {
           <>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => setFavoritoToRemove(null)}
               disabled={isRemoving}
             >
@@ -211,7 +212,7 @@ export function FavoritosPage() {
             </Button>
             <Button
               type="button"
-              variant="danger"
+              variant="dangerSolid"
               onClick={handleConfirmRemove}
               isLoading={isRemoving}
             >

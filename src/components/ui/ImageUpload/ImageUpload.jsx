@@ -3,6 +3,7 @@ import { ImagePlus, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { mediaService } from '../../../services/mediaService';
 import { Button } from '../Button/Button';
+import { SafeImage } from '../SafeImage/SafeImage';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './ImageUpload.module.css';
 
@@ -26,6 +27,7 @@ export function ImageUpload({
 
   const displayError = uploadError || error;
   const isDisabled = disabled || isUploading;
+  const fallbackType = folder === 'perfis' ? 'avatar' : 'alimento';
 
   async function handleFile(file) {
     if (!file || isDisabled) return;
@@ -114,8 +116,16 @@ export function ImageUpload({
 
       {value?.url ? (
         <div className={`${styles.previewCard} ${displayError ? styles.errorBorder : ''}`.trim()}>
-          <div className={styles.previewImageWrapper}>
-            <img src={value.url} alt="Pré-visualização da imagem" className={styles.previewImage} />
+          <div
+            className={`${styles.previewImageWrapper} ${folder === 'perfis' ? styles.previewAvatarWrapper : ''}`.trim()}
+          >
+            <SafeImage
+              src={value.url}
+              alt="Pré-visualização da imagem"
+              fallbackType={fallbackType}
+              eager
+              className={styles.previewImage}
+            />
             {isUploading && (
               <div className={styles.uploadingOverlay}>
                 <Spinner size="md" label="Enviando imagem..." />
@@ -126,7 +136,7 @@ export function ImageUpload({
           <div className={styles.previewActions}>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleTriggerClick}
               disabled={isDisabled}
@@ -136,7 +146,7 @@ export function ImageUpload({
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="danger"
               size="sm"
               onClick={handleRemove}
               disabled={isDisabled}
@@ -177,7 +187,9 @@ export function ImageUpload({
             </div>
           ) : (
             <>
-              <ImagePlus size={28} aria-hidden="true" className={styles.dropzoneIcon} />
+              <span className={styles.dropzoneIconWrap} aria-hidden="true">
+                <ImagePlus size={24} className={styles.dropzoneIcon} />
+              </span>
               <p className={styles.dropzoneTitle}>
                 Clique para selecionar ou arraste uma imagem aqui
               </p>

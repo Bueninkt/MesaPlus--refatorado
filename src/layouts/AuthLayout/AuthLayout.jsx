@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import logoMesaPlus from '../../assets/images/logo-mesaplus.svg';
+import logoMesaPlus from '../../assets/images/logomesaplus-light.svg';
 import { DEFAULT_ROUTE_BY_ROLE } from '../../config/navigation';
 import { useAuth } from '../../hooks/useAuth';
 import styles from './AuthLayout.module.css';
@@ -32,17 +32,30 @@ function resolveContextAction(pathname, isAuthenticated, role) {
   };
 }
 
-export function AuthLayout() {
+export function AuthLayout({ wide = false }) {
   const { pathname } = useLocation();
   const { isAuthenticated, role } = useAuth();
   const contextAction = resolveContextAction(pathname, isAuthenticated, role);
+
+  const isHudCadastro = wide || pathname === '/cadastro';
+  const isCadastroForm = pathname.startsWith('/cadastro/');
+
+  const contentClass = [
+    styles.content,
+    isHudCadastro ? styles.contentWide : isCadastroForm ? styles.contentMedium : styles.contentNarrow,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className={styles.wrapper}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link to="/" className={styles.brand} aria-label="MesaPlus — Início">
-            <img src={logoMesaPlus} alt="MesaPlus" className={styles.logo} />
+            <span className={styles.logoBadge}>
+              <img src={logoMesaPlus} alt="MesaPlus" className={styles.logo} />
+            </span>
+            <span className={styles.brandText}>MesaPlus</span>
           </Link>
 
           <Link to={contextAction.to} className={styles.contextLink}>
@@ -52,7 +65,7 @@ export function AuthLayout() {
       </header>
 
       <main className={styles.main}>
-        <div className={styles.content}>
+        <div className={contentClass}>
           <Outlet />
         </div>
       </main>

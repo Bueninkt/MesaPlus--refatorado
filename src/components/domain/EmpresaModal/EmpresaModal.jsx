@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Building2, FileText, Heart, MapPin, PackageOpen, Phone } from 'lucide-react';
 import { toast } from 'sonner';
-import placeholderAvatar from '../../../assets/images/placeholder-avatar.svg';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePagination } from '../../../hooks/usePagination';
 import { alimentosService } from '../../../services/alimentosService';
 import { empresasService } from '../../../services/empresasService';
 import { favoritosService } from '../../../services/favoritosService';
 import { maskCNPJ, maskPhone } from '../../../utils/masks';
-import { Button, EmptyState, Modal, Pagination, Spinner } from '../../ui';
+import { Button, EmptyState, Modal, Pagination, SafeImage, Spinner } from '../../ui';
 import { AlimentoCard } from '../AlimentoCard/AlimentoCard';
 import { AlimentoModal } from '../AlimentoModal/AlimentoModal';
 import styles from './EmpresaModal.module.css';
@@ -53,13 +52,11 @@ export function EmpresaModal({
     initialPage: 1,
   });
 
-  // Reseta paginação interna e painel lateral ao trocar de empresa ou fechar modal
   useEffect(() => {
     resetPage();
     setSelectedAlimentoId(null);
   }, [isOpen, empresaId, resetPage]);
 
-  // Verifica estado inicial de favorito ao abrir para perfis beneficiários
   useEffect(() => {
     if (!isOpen || !empresaId || !canShowFavorite) {
       setIsFavorited(false);
@@ -96,7 +93,6 @@ export function EmpresaModal({
     };
   }, [isOpen, empresaId, canShowFavorite]);
 
-  // Carrega detalhes da empresa
   useEffect(() => {
     if (!isOpen || !empresaId) {
       return undefined;
@@ -160,7 +156,6 @@ export function EmpresaModal({
     [empresaId, page, pageSize]
   );
 
-  // Carrega alimentos disponíveis da empresa (paginação interna de 2 por página)
   useEffect(() => {
     if (!isOpen || !empresaId) {
       return undefined;
@@ -181,12 +176,6 @@ export function EmpresaModal({
       active = false;
     };
   }, [isOpen, empresaId, page, loadEmpresaAlimentos]);
-
-  function handleImageError(event) {
-    if (event.currentTarget.src !== placeholderAvatar) {
-      event.currentTarget.src = placeholderAvatar;
-    }
-  }
 
   async function handleFavoriteClick() {
     if (!empresa || isMutatingFavorite || isCheckingFavorite) return;
@@ -274,11 +263,10 @@ export function EmpresaModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={empresa?.nome || 'Detalhes da Empresa'}
-      size="lg"
-      className={hasDetailPanel ? styles.expandedDialog : ''}
+      size={hasDetailPanel ? 'xl' : 'lg'}
       footer={
         <div className={styles.footer}>
-          <Button type="button" variant="outline" onClick={handleClose}>
+          <Button type="button" variant="secondary" onClick={handleClose}>
             Fechar
           </Button>
         </div>
@@ -300,50 +288,60 @@ export function EmpresaModal({
       {!isLoadingEmpresa && !empresaError && empresa && (
         <div className={`${styles.layout} ${hasDetailPanel ? styles.layoutExpanded : ''}`.trim()}>
           <div className={styles.mainColumn}>
-            <div className={styles.companyHeader}>
-              <div className={styles.companyIdentity}>
-                <div className={styles.avatarWrapper}>
-                  <img
-                    src={empresa.foto?.url || placeholderAvatar}
-                    alt={empresa.nome}
-                    onError={handleImageError}
-                    className={styles.avatar}
-                  />
-                </div>
-                <div className={styles.identityText}>
-                  <h3 className={styles.companyName}>{empresa.nome}</h3>
-                  <span className={styles.companyTag}>
-                    <Building2 size={14} aria-hidden="true" />
-                    Empresa parceira
-                  </span>
-                </div>
-              </div>
-
-              {canShowFavorite && (
-                <Button
-                  type="button"
-                  variant={isFavorited ? 'primary' : 'outline'}
-                  size="sm"
-                  onClick={handleFavoriteClick}
-                  disabled={isCheckingFavorite}
-                  isLoading={isMutatingFavorite}
-                  aria-pressed={isFavorited}
-                  title={isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-                >
-                  <Heart
-                    size={15}
-                    aria-hidden="true"
-                    fill={isFavorited ? 'currentColor' : 'none'}
-                  />
-                  {isFavorited ? 'Favoritada' : 'Favoritar empresa'}
-                </Button>
+            <div className={styles.coverBanner}>
+              {empresa.foto?.url && (
+                <SafeImage
+                  src={empresa.foto.url}
+                  alt=""
+                  fallbackType="alimento"
+                  className={styles.coverBackdrop}
+                />
               )}
+              <div className={styles.coverOverlay}>
+                <div className={styles.companyIdentity}>
+                  <div className={styles.avatarWrapper}>
+                    <SafeImage
+                      src={empresa.foto?.url}
+                      alt={empresa.nome}
+                      fallbackType="avatar"
+                      eager
+                      className={styles.avatar}
+                    />
+                  </div>
+                  <div className={styles.identityText}>
+                    <span className={styles.companyTag}>
+                      <Building2 size={13} aria-hidden="true" />
+                      Empresa parceira
+                    </span>
+                    <h3 className={styles.companyName}>{empresa.nome}</h3>
+                  </div>
+                </div>
+
+                {canShowFavorite && (
+                  <button
+                    type="button"
+                    onClick={handleFavoriteClick}
+                    disabled={isCheckingFavorite || isMutatingFavorite}
+                    aria-pressed={isFavorited}
+                    title={isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                    className={`${styles.favoritePill} ${isFavorited ? styles.favoritePillActive : ''}`.trim()}
+                  >
+                    <Heart
+                      size={15}
+                      aria-hidden="true"
+                      fill={isFavorited ? 'currentColor' : 'none'}
+                      className={styles.favoriteHeart}
+                    />
+                    <span>{isFavorited ? 'Favoritada' : 'Favoritar empresa'}</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <dl className={styles.infoList}>
               <div className={styles.infoItem}>
                 <dt className={styles.infoLabel}>
-                  <Phone size={15} aria-hidden="true" />
+                  <Phone size={14} aria-hidden="true" />
                   Telefone
                 </dt>
                 <dd className={styles.infoValue}>
@@ -353,7 +351,7 @@ export function EmpresaModal({
 
               <div className={styles.infoItem}>
                 <dt className={styles.infoLabel}>
-                  <FileText size={15} aria-hidden="true" />
+                  <FileText size={14} aria-hidden="true" />
                   CNPJ / MEI
                 </dt>
                 <dd className={styles.infoValue}>
@@ -363,8 +361,8 @@ export function EmpresaModal({
 
               <div className={styles.infoItemFull}>
                 <dt className={styles.infoLabel}>
-                  <MapPin size={15} aria-hidden="true" />
-                  Endereço
+                  <MapPin size={14} aria-hidden="true" />
+                  Endereço de retirada
                 </dt>
                 <dd className={styles.infoValue}>
                   {empresa.endereco || 'Não informado'}
@@ -374,10 +372,10 @@ export function EmpresaModal({
 
             <div className={styles.foodsSection}>
               <div className={styles.foodsHeader}>
-                <h4 className={styles.foodsTitle}>Alimentos disponíveis</h4>
+                <h4 className={styles.foodsTitle}>Lotes disponíveis para reserva</h4>
                 {!isLoadingAlimentos && !alimentosError && (
                   <span className={styles.foodsCount}>
-                    {totalAlimentos} {totalAlimentos === 1 ? 'item' : 'itens'}
+                    {totalAlimentos} {totalAlimentos === 1 ? 'lote' : 'lotes'}
                   </span>
                 )}
               </div>
@@ -395,7 +393,7 @@ export function EmpresaModal({
 
               {!isLoadingAlimentos && !alimentosError && alimentos.length === 0 && (
                 <EmptyState
-                  icon={<PackageOpen size={32} aria-hidden="true" />}
+                  icon={<PackageOpen size={30} aria-hidden="true" />}
                   title="Nenhum alimento disponível"
                   description="Esta empresa não possui alimentos disponíveis para reserva no momento."
                 />

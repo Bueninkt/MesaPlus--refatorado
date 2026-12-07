@@ -1,21 +1,40 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, Menu, X } from 'lucide-react';
 import { toast } from 'sonner';
-import logoMesaPlus from '../../assets/images/logo-mesaplus.svg';
-import placeholderAvatar from '../../assets/images/placeholder-avatar.svg';
+import logoMesaPlus from '../../assets/images/logomesaplus-light.svg';
 import { DEFAULT_ROUTE_BY_ROLE, NAV_ITEMS_BY_ROLE, ROLE_LABELS } from '../../config/navigation';
 import { useAuth } from '../../hooks/useAuth';
+import { SafeImage } from '../ui';
 import styles from './AppNavbar.module.css';
 
 export function AppNavbar() {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navItems = NAV_ITEMS_BY_ROLE[role] || [];
   const homeRoute = DEFAULT_ROUTE_BY_ROLE[role] || '/';
   const roleLabel = ROLE_LABELS[role] || role;
 
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen]);
+
   const handleLogout = async () => {
+    setDrawerOpen(false);
     await logout();
     toast.success('Sessão encerrada com sucesso.');
     navigate('/login', { replace: true });
@@ -25,15 +44,19 @@ export function AppNavbar() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link to={homeRoute} className={styles.brand} aria-label="MesaPlus — Página inicial">
-          <img src={logoMesaPlus} alt="MesaPlus" className={styles.logo} />
+          <span className={styles.logoBadge}>
+            <img src={logoMesaPlus} alt="MesaPlus" className={styles.logo} />
+          </span>
+          <span className={styles.brandText}>MesaPlus</span>
         </Link>
 
-        <nav className={styles.nav} aria-label="Navegação principal">
+        <nav className={styles.navDesktop} aria-label="Navegação principal">
           <ul className={styles.navList}>
             {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  end={item.to === '/app/empresa/alimentos'}
                   className={({ isActive }) =>
                     isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
                   }
@@ -45,25 +68,117 @@ export function AppNavbar() {
           </ul>
         </nav>
 
-        <div className={styles.actions}>
+        <div className={styles.actionsDesktop}>
           {user && (
-            <div className={styles.userBadge} title={user.email}>
-              <img
-                src={user.foto?.url || placeholderAvatar}
+            <Link
+              to="/app/perfil"
+              className={styles.userBadge}
+              title={`${user.nome} (${user.email})`}
+            >
+              <SafeImage
+                src={user.foto?.url}
                 alt=""
+                fallbackType="avatar"
+                eager
                 className={styles.userAvatar}
               />
+              <span className={styles.statusDot} aria-hidden="true" />
               <span className={styles.userName}>{user.nome}</span>
               <span className={styles.roleTag}>{roleLabel}</span>
-            </div>
+            </Link>
           )}
 
           <button type="button" onClick={handleLogout} className={styles.logoutButton}>
-            <LogOut size={16} aria-hidden="true" />
-            <span>Sair</span>
+            <LogOut size={15} aria-hidden="true" />
+            <span className={styles.logoutLabel}>Sair</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          className={styles.menuToggle}
+          onClick={() => setDrawerOpen((prev) => !prev)}
+          aria-expanded={drawerOpen}
+          aria-controls="app-mobile-drawer"
+          aria-label={drawerOpen ? 'Fechar menu principal' : 'Abrir menu principal'}
+        >
+          {drawerOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
       </div>
+
+      {drawerOpen && (
+        <>
+          <div
+            className={styles.drawerBackdrop}
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden="true"
+          />
+          <div id="app-mobile-drawer" className={styles.mobileDrawer}>
+            <div className={styles.drawerHeader}>
+              <div className={styles.brand}>
+                <span className={styles.logoBadge}>
+                  <img src={logoMesaPlus} alt="MesaPlus" className={styles.logo} />
+                </span>
+                <span className={styles.brandText}>MesaPlus</span>
+              </div>
+              <button
+                type="button"
+                className={styles.drawerClose}
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Fechar menu"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {user && (
+              <div className={styles.drawerUserCard}>
+                <SafeImage
+                  src={user.foto?.url}
+                  alt=""
+                  fallbackType="avatar"
+                  eager
+                  className={styles.drawerAvatar}
+                />
+                <div className={styles.drawerUserMeta}>
+                  <div className={styles.drawerNameRow}>
+                    <span className={styles.statusDot} aria-hidden="true" />
+                    <strong className={styles.drawerUserName}>{user.nome}</strong>
+                  </div>
+                  <span className={styles.drawerUserEmail}>{user.email}</span>
+                </div>
+                <span className={styles.roleTag}>{roleLabel}</span>
+              </div>
+            )}
+
+            <nav aria-label="Navegação principal móvel">
+              <ul className={styles.drawerNavList}>
+                {navItems.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/app/empresa/alimentos'}
+                      onClick={() => setDrawerOpen(false)}
+                      className={({ isActive }) =>
+                        isActive
+                          ? `${styles.drawerNavLink} ${styles.drawerNavLinkActive}`
+                          : styles.drawerNavLink
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <button type="button" onClick={handleLogout} className={styles.drawerLogout}>
+              <LogOut size={16} aria-hidden="true" />
+              <span>Sair da conta</span>
+            </button>
+          </div>
+        </>
+      )}
     </header>
   );
 }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag, Store } from 'lucide-react';
+import { Plus, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import { AlimentoCard } from '../../../components/domain/AlimentoCard/AlimentoCard';
 import { AlimentoModal } from '../../../components/domain/AlimentoModal/AlimentoModal';
-import { Button, EmptyState, Modal, Pagination, Spinner } from '../../../components/ui';
+import { Badge, Button, EmptyState, Modal, Pagination, Spinner } from '../../../components/ui';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePagination } from '../../../hooks/usePagination';
 import { pedidosService } from '../../../services/pedidosService';
@@ -111,18 +111,19 @@ export function MeusPedidosPage() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <div>
+        <div className={styles.headerText}>
+          <Badge variant="mint">Minhas Reservas</Badge>
           <h1 className={styles.title}>Meus Pedidos</h1>
           <p className={styles.subtitle}>
             {isLoading
               ? 'Carregando suas reservas ativas...'
-              : `${totalItems} ${totalItems === 1 ? 'reserva ativa' : 'reservas ativas'}`}
+              : `${totalItems} ${totalItems === 1 ? 'reserva ativa para retirada' : 'reservas ativas para retirada'}`}
           </p>
         </div>
 
-        <Button type="button" variant="outline" onClick={() => navigate('/app/catalogo')}>
-          <Store size={16} aria-hidden="true" />
-          Ir para o Catálogo
+        <Button type="button" variant="brand" onClick={() => navigate('/app/catalogo')}>
+          <Plus size={16} aria-hidden="true" />
+          Nova Reserva
         </Button>
       </header>
 
@@ -138,7 +139,7 @@ export function MeusPedidosPage() {
           <p className={styles.errorText}>{loadError}</p>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={async () => {
               const response = await fetchPedidos(page);
               if (response) {
@@ -154,11 +155,12 @@ export function MeusPedidosPage() {
 
       {!isLoading && !loadError && pedidos.length === 0 && (
         <EmptyState
-          icon={<ShoppingBag size={40} aria-hidden="true" />}
+          icon={<ShoppingBag size={32} aria-hidden="true" />}
           title="Você ainda não possui reservas ativas"
           description="Explore o catálogo de doações disponíveis e reserve alimentos das empresas parceiras."
           action={
-            <Button type="button" onClick={() => navigate('/app/catalogo')}>
+            <Button type="button" variant="brand" onClick={() => navigate('/app/catalogo')}>
+              <Plus size={16} aria-hidden="true" />
               Explorar catálogo
             </Button>
           }
@@ -211,7 +213,7 @@ export function MeusPedidosPage() {
           <>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => setPedidoToCancel(null)}
               disabled={isCanceling}
             >
@@ -219,7 +221,7 @@ export function MeusPedidosPage() {
             </Button>
             <Button
               type="button"
-              variant="danger"
+              variant="dangerSolid"
               onClick={handleConfirmCancel}
               isLoading={isCanceling}
             >
@@ -230,8 +232,8 @@ export function MeusPedidosPage() {
       >
         <p className={styles.confirmText}>
           Deseja cancelar a reserva de <strong>{pedidoToCancel?.quantidade} un.</strong> de{' '}
-          <strong>{pedidoToCancel?.alimento?.nome}</strong>? O estoque será devolvido para a
-          empresa doadora.
+          <strong>{pedidoToCancel?.alimento?.nome}</strong>? O estoque será devolvido imediatamente
+          para a empresa doadora.
         </p>
       </Modal>
     </section>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Card } from '../../../components/ui';
+import { ArrowLeft } from 'lucide-react';
 import { DEFAULT_ROUTE_BY_ROLE } from '../../../config/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 import styles from './NotFoundPage.module.css';
@@ -10,20 +10,23 @@ export function NotFoundPage() {
   const returnLabel = isAuthenticated ? 'Voltar para o painel' : 'Voltar para a página inicial';
 
   return (
-    <div className={styles.container}>
-      <Card
-        title="404 — Página não encontrada"
-        subtitle="O endereço acessado não existe ou foi movido."
-      >
+    <section className={styles.page} aria-labelledby="not-found-title">
+      <div className={styles.card}>
+        <span className={styles.code} aria-hidden="true">
+          404
+        </span>
+        <h1 id="not-found-title" className={styles.title}>
+          Página não encontrada
+        </h1>
         <p className={styles.description}>
-          Verifique se a URL está correta ou utilize o botão abaixo para retornar com segurança.
+          O endereço acessado não existe ou foi movido. Utilize o botão abaixo para retornar com
+          segurança à plataforma MesaPlus.
         </p>
-        <div>
-          <Link to={returnTo} className={styles.actionLink}>
-            {returnLabel}
-          </Link>
-        </div>
-      </Card>
-    </div>
+        <Link to={returnTo} className={styles.actionPill}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{returnLabel}</span>
+        </Link>
+      </div>
+    </section>
   );
 }

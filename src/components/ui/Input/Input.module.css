@@ -1,40 +1,86 @@
 .field {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
 }
 
 .label {
   font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  letter-spacing: -0.01em;
 }
 
 .input {
   width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--text-sm);
+  min-height: 44px;
+  padding: 0.625rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition:
+    background-color var(--duration-fast) var(--ease-bevel),
+    border-color var(--duration-fast) var(--ease-bevel),
+    box-shadow var(--duration-fast) var(--ease-bevel);
+}
+
+@media (max-width: 767px) {
+  .input {
+    font-size: 1rem;
+  }
+}
+
+.input::placeholder {
+  color: var(--color-ink-muted);
+}
+
+.input:hover:not(:disabled):not(:read-only) {
+  border-color: var(--color-border-strong);
+}
+
+.input:focus {
+  outline: none;
+  background-color: var(--color-surface);
+  border-color: var(--color-brand-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.input:read-only,
+.input:disabled {
+  background-color: var(--color-bg-muted);
+  color: var(--color-ink-secondary);
+  border-color: var(--color-border-default);
+  cursor: default;
 }
 
 .input:disabled {
-  background-color: var(--color-surface-muted);
-  color: var(--color-text-muted);
+  opacity: 0.85;
   cursor: not-allowed;
 }
 
 .inputError {
-  border-color: var(--color-error);
+  border-color: var(--color-terracotta);
+  background-color: #fffafa;
+}
+
+.inputError:focus {
+  border-color: var(--color-terracotta);
+  box-shadow: var(--focus-ring-danger);
 }
 
 .error {
   font-size: var(--text-xs);
-  color: var(--color-error);
+  font-weight: 500;
+  color: var(--color-terracotta);
+  line-height: 1.4;
 }
 
 .helper {
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  color: var(--color-ink-muted);
+  line-height: 1.4;
 }

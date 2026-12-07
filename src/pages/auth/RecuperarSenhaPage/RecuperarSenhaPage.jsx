@@ -3,8 +3,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Check, X } from 'lucide-react';
-import { Button, Card, Input, PasswordInput, Select } from '../../../components/ui';
+import { Check, Circle } from 'lucide-react';
+import { Badge, Button, Card, Input, PasswordInput, Select } from '../../../components/ui';
 import { env } from '../../../config/env';
 import { ROLE_LABELS } from '../../../config/navigation';
 import { useAuth } from '../../../hooks/useAuth';
@@ -21,7 +21,7 @@ import styles from './RecuperarSenhaPage.module.css';
 
 const ROLE_OPTIONS = USER_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 
-const STEPS = ['E-mail', 'Código', 'Nova senha'];
+const STEPS = ['1. E-mail', '2. Código', '3. Nova Senha'];
 
 const CRITERIA_LABELS = [
   { key: 'length', label: 'Entre 10 e 14 caracteres' },
@@ -36,15 +36,16 @@ function Stepper({ current }) {
     <ol className={styles.stepper} aria-label="Etapas da recuperação de senha">
       {STEPS.map((label, index) => {
         const stepNumber = index + 1;
-        const state =
-          stepNumber < current ? styles.stepDone : stepNumber === current ? styles.stepActive : '';
+        const isDone = stepNumber < current;
+        const isActive = stepNumber === current;
+        const stateClass = isDone ? styles.stepDone : isActive ? styles.stepActive : '';
         return (
           <li
             key={label}
-            className={`${styles.stepItem} ${state}`.trim()}
-            aria-current={stepNumber === current ? 'step' : undefined}
+            className={`${styles.stepItem} ${stateClass}`.trim()}
+            aria-current={isActive ? 'step' : undefined}
           >
-            <span className={styles.stepBullet}>{stepNumber}</span>
+            {isDone && <Check size={13} aria-hidden="true" />}
             <span>{label}</span>
           </li>
         );
@@ -104,7 +105,7 @@ function EmailStep({ defaultValues, onSent }) {
         error={errors.email?.message}
         {...register('email')}
       />
-      <Button type="submit" isLoading={isSubmitting} fullWidth>
+      <Button type="submit" variant="brand" size="lg" isLoading={isSubmitting} fullWidth>
         Enviar código
       </Button>
     </form>
@@ -159,7 +160,7 @@ function CodigoStep({ email, tipo, mockCode, onVerified, onResent, onChangeEmail
       </p>
       {env.useMocks && mockCode && (
         <p className={styles.mockNotice} role="note">
-          Modo de testes (mock): use o código <strong>{mockCode}</strong>.
+          Modo de testes (mock): use o código <strong className={styles.codeMono}>{mockCode}</strong>
         </p>
       )}
       <Input
@@ -170,13 +171,21 @@ function CodigoStep({ email, tipo, mockCode, onVerified, onResent, onChangeEmail
         placeholder="000000"
         maxLength={6}
         error={errors.codigo?.message}
+        className={styles.codeInputWrap}
         {...codigoField}
         onChange={(event) => {
           event.target.value = event.target.value.replace(/\D/g, '').slice(0, 6);
           codigoField.onChange(event);
         }}
       />
-      <Button type="submit" isLoading={isSubmitting} disabled={resending} fullWidth>
+      <Button
+        type="submit"
+        variant="brand"
+        size="lg"
+        isLoading={isSubmitting}
+        disabled={resending}
+        fullWidth
+      >
         Validar código
       </Button>
       <div className={styles.secondaryActions}>
@@ -223,6 +232,7 @@ function NovaSenhaStep({ onSubmitPassword, onCancel, cancelLabel, description })
       <PasswordInput
         label="Nova senha"
         autoComplete="new-password"
+        placeholder="Crie sua nova senha"
         maxLength={14}
         error={errors.novaSenha?.message}
         {...register('novaSenha')}
@@ -230,24 +240,28 @@ function NovaSenhaStep({ onSubmitPassword, onCancel, cancelLabel, description })
       <PasswordInput
         label="Confirmar nova senha"
         autoComplete="new-password"
+        placeholder="Repita sua nova senha"
         maxLength={14}
         error={errors.confirmarSenha?.message}
         {...register('confirmarSenha')}
       />
       <ul className={styles.checklist} aria-label="Critérios da nova senha" aria-live="polite">
-        {CRITERIA_LABELS.map(({ key, label }) => (
-          <li key={key} className={criteria[key] ? styles.criterionOk : styles.criterionPending}>
-            {criteria[key] ? (
-              <Check size={16} aria-hidden="true" />
-            ) : (
-              <X size={16} aria-hidden="true" />
-            )}
-            <span>{label}</span>
-            <span className="sr-only">{criteria[key] ? '(atendido)' : '(pendente)'}</span>
-          </li>
-        ))}
+        {CRITERIA_LABELS.map(({ key, label }) => {
+          const met = Boolean(criteria[key]);
+          return (
+            <li key={key} className={met ? styles.criterionOk : styles.criterionPending}>
+              {met ? (
+                <Check size={15} aria-hidden="true" />
+              ) : (
+                <Circle size={13} aria-hidden="true" />
+              )}
+              <span>{label}</span>
+              <span className="sr-only">{met ? '(atendido)' : '(pendente)'}</span>
+            </li>
+          );
+        })}
       </ul>
-      <Button type="submit" isLoading={isSubmitting} fullWidth>
+      <Button type="submit" variant="brand" size="lg" isLoading={isSubmitting} fullWidth>
         Salvar nova senha
       </Button>
       {onCancel && (
@@ -285,7 +299,13 @@ export function RecuperarSenhaPage() {
     };
 
     return (
-      <Card title="Alterar senha" subtitle={`Conta: ${user.email} (${ROLE_LABELS[user.tipo]})`}>
+      <Card
+        variant="auth"
+        padding="lg"
+        headerBadge={<Badge variant="mint">Segurança da Conta</Badge>}
+        title="Alterar senha"
+        subtitle={`Conta conectada: ${user.email} (${ROLE_LABELS[user.tipo]})`}
+      >
         <NovaSenhaStep
           description="Defina uma nova senha para sua conta. Você continuará conectado após a alteração."
           onSubmitPassword={handleAuthenticatedSubmit}
@@ -314,10 +334,16 @@ export function RecuperarSenhaPage() {
 
   return (
     <Card
+      variant="auth"
+      padding="lg"
+      headerBadge={<Badge variant="sky">Recuperação de Acesso</Badge>}
       title="Recuperar senha"
+      subtitle="Siga as três etapas rápidas para redefinir sua senha com segurança."
       footer={
         <div className={styles.footerLinks}>
-          <Link to="/login">Voltar ao login</Link>
+          <Link to="/login" className={styles.brandLink}>
+            Voltar ao login
+          </Link>
         </div>
       }
     >
@@ -357,7 +383,7 @@ export function RecuperarSenhaPage() {
 
       {step === 3 && (
         <NovaSenhaStep
-          description={`Crie uma nova senha para ${flow.email}.`}
+          description={`Crie uma nova senha forte para ${flow.email}.`}
           onSubmitPassword={handlePublicSubmit}
         />
       )}
