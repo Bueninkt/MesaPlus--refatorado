@@ -5,9 +5,13 @@ export async function list({ busca } = {}) {
   if (busca && String(busca).trim()) {
     query.busca = String(busca).trim();
   }
-  return httpClient.get('/empresas', { query });
+  const response = await httpClient.get('/empresas', { query });
+  if (Array.isArray(response)) {
+    return response;
+  }
+  return Array.isArray(response?.items) ? response.items : [];
 }
 
 export async function getById(id) {
-  return httpClient.get(`/empresas/${id}`);
+  return httpClient.get(`/empresas/${Number(id)}`);
 }

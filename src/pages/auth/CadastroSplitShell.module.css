@@ -1,0 +1,251 @@
+.splitCard {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(31, 32, 37, 0.06);
+  box-shadow:
+    0 28px 64px -16px rgba(31, 32, 37, 0.12),
+    0 8px 24px -6px rgba(15, 118, 110, 0.08);
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .splitCard {
+    grid-template-columns: 440px minmax(0, 1fr);
+    min-height: 660px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .splitCard {
+    grid-template-columns: 480px minmax(0, 1fr);
+  }
+}
+
+/* ---------------- Painel Esquerdo: Claro / Pastel Bevel por Perfil ---------------- */
+.leftPane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem;
+  color: var(--color-ink-primary);
+  background:
+    radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.65) 0%, transparent 48%),
+    radial-gradient(circle at 14% 88%, rgba(247, 207, 45, 0.2) 0%, transparent 44%),
+    linear-gradient(156deg, #dcecfc 0%, #cde9e2 54%, #e6f5f2 100%);
+  border-bottom: 1px solid rgba(31, 32, 37, 0.06);
+  overflow: hidden;
+}
+
+.leftPane_empresa {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.68) 0%, transparent 48%),
+    radial-gradient(circle at 16% 86%, rgba(150, 201, 190, 0.34) 0%, transparent 46%),
+    linear-gradient(156deg, #d8ebfd 0%, #c9e6f6 52%, #e4f3fc 100%);
+}
+
+.leftPane_ong {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.68) 0%, transparent 48%),
+    radial-gradient(circle at 16% 86%, rgba(220, 236, 252, 0.45) 0%, transparent 46%),
+    linear-gradient(156deg, #d2efe7 0%, #c1e5dc 52%, #e6f5f2 100%);
+}
+
+.leftPane_usuario {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.68) 0%, transparent 48%),
+    radial-gradient(circle at 14% 88%, rgba(247, 207, 45, 0.24) 0%, transparent 46%),
+    linear-gradient(156deg, #e2eefc 0%, #d4ebe3 52%, #f5f6e8 100%);
+}
+
+@media (min-width: 900px) {
+  .leftPane {
+    padding: 2.25rem 2.25rem;
+    border-bottom: none;
+    border-right: 1px solid rgba(31, 32, 37, 0.06);
+  }
+}
+
+.leftTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.leftBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: flex-start;
+}
+
+.leftLogoBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--color-brand-primary) 0%, var(--color-brand-hover) 100%);
+  box-shadow: 0 3px 10px -2px rgba(15, 118, 110, 0.35);
+}
+
+.leftLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.leftBrandName {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-ink-primary);
+}
+
+.leftTagline {
+  max-width: 30ch;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(31, 32, 37, 0.72);
+}
+
+.illustrationWrap {
+  display: none;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + 3rem);
+  margin: auto -1.5rem;
+  padding: 0.25rem 0;
+}
+
+@media (min-width: 900px) {
+  .illustrationWrap {
+    display: flex;
+  }
+}
+
+.illustration {
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+  display: block;
+}
+
+.leftBottom {
+  position: relative;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-sm);
+  color: rgba(31, 32, 37, 0.72);
+}
+
+@media (min-width: 900px) {
+  .leftBottom {
+    display: flex;
+  }
+}
+
+.leftLoginLink {
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.leftLoginLink:hover {
+  color: var(--color-brand-hover);
+}
+
+/* ---------------- Painel Direito: Superfície Branca Limpa ---------------- */
+.rightPane {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .rightPane {
+    padding: 2.25rem 2.5rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .rightPane {
+    padding: 2.25rem 3rem 2.5rem;
+  }
+}
+
+.rightTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.rightHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.rightTitle {
+  font-size: clamp(1.65rem, 2.6vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.15;
+  color: var(--color-ink-primary);
+}
+
+.rightSubtitle {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink-secondary);
+}
+
+.rightBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.mobileLoginBar {
+  margin-top: 1.35rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+@media (min-width: 900px) {
+  .mobileLoginBar {
+    display: none;
+  }
+}
+
+.mobileLoginLink {
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+.mobileLoginLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

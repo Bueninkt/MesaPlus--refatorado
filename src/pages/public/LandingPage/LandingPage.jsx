@@ -52,13 +52,13 @@ const UNIFIED_ROLES = [
   {
     tipo: 'usuario',
     number: '03',
-    badge: 'Usuários & Famílias',
+    badge: 'Cidadãos & Famílias',
     badgeTone: 'terracotta',
     to: '/cadastro/usuario',
     title: 'Encontre alimentos perto de você.',
     description:
       'A mesma interface limpa e acessível no celular ou computador: busque itens disponíveis hoje, reserve com um toque e retire no local.',
-    cta: 'Cadastrar como Pessoa Física →',
+    cta: 'Cadastrar como Cidadão →',
     ctaTone: 'outline',
     toneClass: 'roleAmber',
   },
@@ -67,7 +67,7 @@ const UNIFIED_ROLES = [
 const FAQ_STEPS = [
   {
     id: 'faq-0',
-    question: '1. Cadastro validado por perfil (Empresa, ONG ou Usuário)',
+    question: '1. Cadastro validado por perfil (Empresa, ONG ou Cidadão)',
     answer:
       'Validação real de dígitos verificadores de CPF e CNPJ/MEI, máscaras automáticas e contas independentes por perfil, com recuperação de senha guiada em 3 etapas.',
   },
@@ -117,7 +117,7 @@ const TESTIMONIALS = [
     quote:
       '"Uso direto pelo celular. É super simples de entender, não trava e sempre encontro hortifrúti fresco perto de casa. Me sinto acolhida usando o aplicativo."',
     author: 'Mariana Silva',
-    meta: 'Usuária · Pessoa Física',
+    meta: 'Cidadã · Pessoa Física',
   },
 ];
 

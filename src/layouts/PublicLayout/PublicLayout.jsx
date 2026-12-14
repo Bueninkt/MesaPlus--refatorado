@@ -10,17 +10,23 @@ export function PublicLayout() {
   const { isAuthenticated, role } = useAuth();
   const location = useLocation();
   const isHome = location.pathname === '/';
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname, location.hash]);
+  const routeKey = `${location.pathname}${location.hash}`;
+  const [openRouteKey, setOpenRouteKey] = useState(null);
+  const mobileMenuOpen = openRouteKey === routeKey;
+  const setMobileMenuOpen = (valueOrUpdater) => {
+    setOpenRouteKey((prev) => {
+      const currentOpen = prev === routeKey;
+      const nextOpen =
+        typeof valueOrUpdater === 'function' ? valueOrUpdater(currentOpen) : valueOrUpdater;
+      return nextOpen ? routeKey : null;
+    });
+  };
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
+        setOpenRouteKey(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);

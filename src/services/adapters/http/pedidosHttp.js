@@ -10,7 +10,7 @@ export async function list({ page = 1, pageSize = 4, incluirCancelados = false }
   });
 }
 
-export async function create({ alimentoId, quantidade }) {
+export async function create({ alimentoId, quantidade } = {}) {
   return httpClient.post('/pedidos', {
     alimentoId: Number(alimentoId),
     quantidade: Number(quantidade),
@@ -18,5 +18,5 @@ export async function create({ alimentoId, quantidade }) {
 }
 
 export async function cancel(pedidoId) {
-  return httpClient.del(`/pedidos/${pedidoId}`);
+  return httpClient.del(`/pedidos/${Number(pedidoId)}`);
 }

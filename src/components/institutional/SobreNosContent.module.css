@@ -23,7 +23,8 @@
 /* ---------------- Seção 2: #sobre-nos (Centralizada + 4 Métricas + 5 Cards Verticais) ---------------- */
 .introSection {
   padding: 5rem 0;
-  background-color: var(--color-bg-base);
+  background-color: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(6px);
   scroll-margin-top: 72px;
 }
 
@@ -95,8 +96,9 @@
 
 .metricCard {
   border-radius: var(--radius-card);
-  background-color: var(--color-bg-subtle);
-  border: 1px solid rgba(31, 32, 37, 0.04);
+  background-color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 32, 37, 0.06);
+  box-shadow: var(--shadow-xs);
   padding: 1.5rem;
   text-align: center;
 }
@@ -240,7 +242,7 @@
 /* ---------------- Seção 4: 3 Bento Cards Horizontais Alternados ---------------- */
 .bentoSection {
   padding: 5rem 0;
-  background-color: var(--color-bg-base);
+  background-color: transparent;
   scroll-margin-top: 72px;
 }
 
@@ -583,7 +585,7 @@
 /* ---------------- Seção 7: Banner Escuro Segurança Alimentar ---------------- */
 .securitySection {
   padding: 0 1.25rem 5rem;
-  background-color: var(--color-bg-base);
+  background-color: transparent;
 }
 
 @media (min-width: 640px) {

@@ -236,7 +236,7 @@ export function SobreNosBentoSection({ variant = 'public' }) {
               Estoque atualizado a cada reserva e cancelamento.
             </h3>
             <p className={styles.bentoText}>
-              Assim que uma ONG ou usuário reserva uma quantidade, o saldo disponível é recalculado
+              Assim que uma ONG ou cidadão reserva uma quantidade, o saldo disponível é recalculado
               instantaneamente. Se uma reserva for cancelada, as unidades retornam automaticamente ao
               catálogo e lotes vencidos são ocultados sem intervenção manual.
             </p>

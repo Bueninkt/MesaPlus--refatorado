@@ -32,9 +32,11 @@ export function MeusAlimentosEmpresaPage() {
     initialPage: 1,
   });
 
+  const empresaId = user?.id;
+
   const loadAlimentos = useCallback(
     async (targetPage = page, { silent = false } = {}) => {
-      if (!user?.id) return;
+      if (!empresaId) return;
 
       if (!silent) {
         setIsLoading(true);
@@ -43,11 +45,11 @@ export function MeusAlimentosEmpresaPage() {
 
       try {
         const [pageResponse, summaryResponse] = await Promise.all([
-          alimentosService.listByEmpresa(user.id, {
+          alimentosService.listByEmpresa(empresaId, {
             page: targetPage,
             pageSize,
           }),
-          alimentosService.listByEmpresa(user.id, {
+          alimentosService.listByEmpresa(empresaId, {
             page: 1,
             pageSize: 500,
           }),
@@ -65,11 +67,21 @@ export function MeusAlimentosEmpresaPage() {
         }
       }
     },
-    [user?.id, page, pageSize]
+    [empresaId, page, pageSize]
   );
 
   useEffect(() => {
-    loadAlimentos(page);
+    let active = true;
+
+    async function run() {
+      if (!active) return;
+      await loadAlimentos(page);
+    }
+
+    run();
+    return () => {
+      active = false;
+    };
   }, [loadAlimentos, page]);
 
   const kpis = useMemo(() => {

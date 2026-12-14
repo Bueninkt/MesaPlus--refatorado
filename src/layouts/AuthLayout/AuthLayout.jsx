@@ -37,12 +37,11 @@ export function AuthLayout({ wide = false }) {
   const { isAuthenticated, role } = useAuth();
   const contextAction = resolveContextAction(pathname, isAuthenticated, role);
 
-  const isHudCadastro = wide || pathname === '/cadastro';
-  const isCadastroForm = pathname.startsWith('/cadastro/');
+  const isCadastroSplit = wide || pathname.startsWith('/cadastro');
 
   const contentClass = [
     styles.content,
-    isHudCadastro ? styles.contentWide : isCadastroForm ? styles.contentMedium : styles.contentNarrow,
+    isCadastroSplit ? styles.contentWide : styles.contentNarrow,
   ]
     .filter(Boolean)
     .join(' ');

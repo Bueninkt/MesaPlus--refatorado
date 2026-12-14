@@ -41,33 +41,43 @@ export function EmpresaModal({
   const [isCheckingFavorite, setIsCheckingFavorite] = useState(false);
   const [isMutatingFavorite, setIsMutatingFavorite] = useState(false);
 
-  const [selectedAlimentoId, setSelectedAlimentoId] = useState(null);
+  const contextKey = isOpen && empresaId ? String(empresaId) : null;
+  const [selectedState, setSelectedState] = useState({ key: null, id: null });
+  const selectedAlimentoId =
+    contextKey && selectedState.key === contextKey ? selectedState.id : null;
+  const setSelectedAlimentoId = useCallback(
+    (nextId) => {
+      setSelectedState({ key: contextKey, id: nextId });
+    },
+    [contextKey]
+  );
 
   const isBeneficiario = user?.tipo === 'ong' || user?.tipo === 'usuario';
   const canShowFavorite = !ocultarFavorito && isBeneficiario;
 
-  const { page, pageSize, totalPages, setPage, resetPage, clampPage } = usePagination({
+  const { page, pageSize, totalPages, setPage, clampPage } = usePagination({
     totalItems: totalAlimentos,
     pageSize: EMPRESA_ALIMENTOS_PAGE_SIZE,
     initialPage: 1,
   });
 
   useEffect(() => {
-    resetPage();
-    setSelectedAlimentoId(null);
-  }, [isOpen, empresaId, resetPage]);
-
-  useEffect(() => {
-    if (!isOpen || !empresaId || !canShowFavorite) {
-      setIsFavorited(false);
-      setFavoritoId(null);
-      setIsCheckingFavorite(false);
+    if (!isOpen || !empresaId) {
       return undefined;
     }
 
     let active = true;
 
     async function verifyFavoriteStatus() {
+      if (!canShowFavorite) {
+        if (active) {
+          setIsFavorited(false);
+          setFavoritoId(null);
+          setIsCheckingFavorite(false);
+        }
+        return;
+      }
+
       setIsCheckingFavorite(true);
       try {
         const status = await favoritosService.check(empresaId);

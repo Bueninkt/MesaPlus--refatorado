@@ -79,8 +79,17 @@ export function CatalogoPage() {
   }, []);
 
   useEffect(() => {
-    loadEmpresas();
-    loadCategorias();
+    let active = true;
+
+    async function run() {
+      if (!active) return;
+      await Promise.all([loadEmpresas(), loadCategorias()]);
+    }
+
+    run();
+    return () => {
+      active = false;
+    };
   }, [loadEmpresas, loadCategorias]);
 
   const fetchAlimentos = useCallback(async () => {

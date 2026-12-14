@@ -12,21 +12,26 @@ export function AppNavbar() {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
+  const drawerOpen = openPath === location.pathname;
+  const setDrawerOpen = (valueOrUpdater) => {
+    setOpenPath((prev) => {
+      const currentOpen = prev === location.pathname;
+      const nextOpen =
+        typeof valueOrUpdater === 'function' ? valueOrUpdater(currentOpen) : valueOrUpdater;
+      return nextOpen ? location.pathname : null;
+    });
+  };
 
   const navItems = NAV_ITEMS_BY_ROLE[role] || [];
   const homeRoute = DEFAULT_ROUTE_BY_ROLE[role] || '/';
   const roleLabel = ROLE_LABELS[role] || role;
 
   useEffect(() => {
-    setDrawerOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
     if (!drawerOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setDrawerOpen(false);
+        setOpenPath(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);

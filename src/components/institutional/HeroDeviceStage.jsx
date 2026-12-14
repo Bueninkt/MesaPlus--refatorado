@@ -12,7 +12,7 @@ const FOCUS_MODES = [
   { id: 'all', label: 'Ecossistema Completo' },
   { id: 'macbook', label: 'Notebook · Empresas' },
   { id: 'ipad', label: 'Tablet · Catálogo' },
-  { id: 'iphone', label: 'Celular · ONGs & Usuários' },
+  { id: 'iphone', label: 'Celular · ONGs & Cidadãos' },
 ];
 
 export function HeroDeviceStage() {
@@ -236,7 +236,7 @@ export function HeroDeviceStage() {
                   </span>
                   <span className={styles.iphoneBrandName}>MesaPlus</span>
                 </div>
-                <span className={styles.iphoneRolePill}>Usuário</span>
+                <span className={styles.iphoneRolePill}>Cidadão</span>
               </div>
 
               <div className={styles.iphoneContent}>

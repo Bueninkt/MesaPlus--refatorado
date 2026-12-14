@@ -1,11 +1,13 @@
 import { RouterProvider } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { WebGLBackground } from './components/ui';
 import { AuthProvider } from './contexts/AuthContext';
 import { router } from './router';
 
 function App() {
   return (
     <AuthProvider>
+      <WebGLBackground />
       <RouterProvider router={router} />
       <Toaster
         position="top-right"

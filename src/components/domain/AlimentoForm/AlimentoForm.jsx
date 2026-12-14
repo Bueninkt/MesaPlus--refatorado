@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
@@ -85,14 +85,13 @@ export function AlimentoForm({
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(initialValues),
   });
 
-  const descricaoValue = watch('descricao') || '';
+  const descricaoValue = useWatch({ control, name: 'descricao' }) || '';
 
   useEffect(() => {
     reset(buildDefaultValues(initialValues));

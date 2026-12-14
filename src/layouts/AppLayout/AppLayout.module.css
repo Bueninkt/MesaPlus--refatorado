@@ -1,8 +1,10 @@
 .wrapper {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg-subtle);
+  background-color: rgba(245, 248, 252, 0.42);
 }
 
 .main {

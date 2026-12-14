@@ -8,7 +8,7 @@ export const PUBLIC_NAV_LINKS = [
 export const ROLE_LABELS = {
   empresa: 'Empresa',
   ong: 'ONG',
-  usuario: 'Usuário',
+  usuario: 'Cidadão',
 };
 
 export const DEFAULT_ROUTE_BY_ROLE = {

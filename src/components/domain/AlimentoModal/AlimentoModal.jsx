@@ -20,7 +20,7 @@ import { alimentosService } from '../../../services/alimentosService';
 import { pedidosService } from '../../../services/pedidosService';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
 import { Badge, Button, Modal, SafeImage, Spinner } from '../../ui';
-import { getAlimentoStatusVariant } from '../AlimentoCard/AlimentoCard';
+import { getAlimentoStatusVariant } from '../AlimentoCard/alimentoStatusVariant';
 import { AlimentoForm } from '../AlimentoForm/AlimentoForm';
 import styles from './AlimentoModal.module.css';
 
@@ -56,8 +56,6 @@ export function AlimentoModal({
 
   useEffect(() => {
     if (!isOpen || !resolvedAlimentoId) {
-      setIsEditing(false);
-      setQuantidadeReserva(1);
       return undefined;
     }
 
@@ -98,10 +96,7 @@ export function AlimentoModal({
   }, [isOpen, resolvedAlimentoId, isPedidoPage, fallbackPedidoAlimento]);
 
   const maxQuantidade = Math.max(1, Number(alimento?.quantidade) || 1);
-
-  useEffect(() => {
-    setQuantidadeReserva((prev) => Math.min(Math.max(1, prev), maxQuantidade));
-  }, [maxQuantidade]);
+  const safeQuantidadeReserva = Math.min(Math.max(1, quantidadeReserva), maxQuantidade);
 
   const busyReserving = Boolean(isReserving || isSubmittingReserva);
 
@@ -125,15 +120,16 @@ export function AlimentoModal({
   function handleClose() {
     if (isSaving || busyReserving) return;
     setIsEditing(false);
+    setQuantidadeReserva(1);
     onClose?.();
   }
 
   function handleDecrementQuantidade() {
-    setQuantidadeReserva((prev) => Math.max(1, prev - 1));
+    setQuantidadeReserva(Math.max(1, safeQuantidadeReserva - 1));
   }
 
   function handleIncrementQuantidade() {
-    setQuantidadeReserva((prev) => Math.min(maxQuantidade, prev + 1));
+    setQuantidadeReserva(Math.min(maxQuantidade, safeQuantidadeReserva + 1));
   }
 
   function handleQuantidadeInputChange(event) {
@@ -151,7 +147,7 @@ export function AlimentoModal({
     if (!alimento || busyReserving) return;
 
     if (typeof onReserve === 'function') {
-      await onReserve({ alimento, quantidade: quantidadeReserva });
+      await onReserve({ alimento, quantidade: safeQuantidadeReserva });
       return;
     }
 
@@ -159,7 +155,7 @@ export function AlimentoModal({
     try {
       const novoPedido = await pedidosService.create({
         alimentoId: alimento.id,
-        quantidade: quantidadeReserva,
+        quantidade: safeQuantidadeReserva,
       });
 
       toast.success('Reserva realizada com sucesso!');
@@ -372,7 +368,7 @@ export function AlimentoModal({
                     type="button"
                     className={styles.quantityButton}
                     onClick={handleDecrementQuantidade}
-                    disabled={!isAvailableForReserve || busyReserving || quantidadeReserva <= 1}
+                    disabled={!isAvailableForReserve || busyReserving || safeQuantidadeReserva <= 1}
                     aria-label="Diminuir quantidade"
                   >
                     <Minus size={15} aria-hidden="true" />
@@ -381,7 +377,7 @@ export function AlimentoModal({
                     type="number"
                     min={1}
                     max={maxQuantidade}
-                    value={isAvailableForReserve ? quantidadeReserva : 0}
+                    value={isAvailableForReserve ? safeQuantidadeReserva : 0}
                     onChange={handleQuantidadeInputChange}
                     disabled={!isAvailableForReserve || busyReserving}
                     className={styles.quantityInput}
@@ -392,7 +388,7 @@ export function AlimentoModal({
                     className={styles.quantityButton}
                     onClick={handleIncrementQuantidade}
                     disabled={
-                      !isAvailableForReserve || busyReserving || quantidadeReserva >= maxQuantidade
+                      !isAvailableForReserve || busyReserving || safeQuantidadeReserva >= maxQuantidade
                     }
                     aria-label="Aumentar quantidade"
                   >

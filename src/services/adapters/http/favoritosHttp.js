@@ -9,14 +9,16 @@ export async function list({ page = 1, pageSize = 6 } = {}) {
   });
 }
 
-export async function add({ empresaId }) {
+export async function add({ empresaId } = {}) {
   return httpClient.post('/favoritos', {
     empresaId: Number(empresaId),
   });
 }
 
 export async function remove(favoritoId) {
-  return httpClient.del(`/favoritos/${favoritoId}`);
+  const numericId = Number(favoritoId);
+  const res = await httpClient.del(`/favoritos/${numericId}`);
+  return res ?? { removed: true, id: numericId };
 }
 
 export async function check(empresaId) {

@@ -1,8 +1,10 @@
 .wrapper {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--gradient-hero-aura);
+  background: transparent;
 }
 
 .header {
@@ -99,7 +101,7 @@
 }
 
 .contentWide {
-  max-width: 960px;
+  max-width: 1120px;
 }
 
 @media (max-width: 639px) {

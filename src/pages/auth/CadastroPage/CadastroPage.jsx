@@ -1,29 +1,32 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Check, Circle } from 'lucide-react';
+import { ArrowLeft, Check, Circle } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge, Button, Card, Input, PasswordInput } from '../../../components/ui';
+import { Button, Input, PasswordInput } from '../../../components/ui';
 import { getPasswordCriteria } from '../../../schemas/authSchemas';
 import { getCadastroSchema } from '../../../schemas/cadastroSchemas';
 import { authService } from '../../../services/authService';
 import { normalizeError } from '../../../utils/errors';
 import { maskCNPJ, maskCPF, maskPhone, unmaskDigits } from '../../../utils/masks';
+import { CadastroSplitShell } from '../CadastroSplitShell';
 import styles from './CadastroPage.module.css';
+
+const PROFILE_TABS = [
+  { tipo: 'empresa', label: 'Empresa', to: '/cadastro/empresa' },
+  { tipo: 'ong', label: 'ONG', to: '/cadastro/ong' },
+  { tipo: 'usuario', label: 'Cidadão', to: '/cadastro/usuario' },
+];
 
 const PROFILE_CONFIG = {
   usuario: {
-    badgeLabel: 'Perfil · Pessoa Física',
-    badgeVariant: 'amber',
-    title: 'Cadastro de Usuário',
-    subtitle: 'Crie sua conta de pessoa física para reservar alimentos disponíveis.',
+    title: 'Cadastro de Cidadão',
+    subtitle: 'Crie sua conta de cidadão para reservar alimentos disponíveis.',
     nameLabel: 'Nome completo',
     namePlaceholder: 'Ex.: Maria da Silva',
     nameAutoComplete: 'name',
   },
   empresa: {
-    badgeLabel: 'Perfil · Empresa Doadora',
-    badgeVariant: 'sky',
     title: 'Cadastro de Empresa',
     subtitle: 'Cadastre sua empresa doadora para disponibilizar alimentos excedentes.',
     nameLabel: 'Nome da empresa',
@@ -31,8 +34,6 @@ const PROFILE_CONFIG = {
     nameAutoComplete: 'organization',
   },
   ong: {
-    badgeLabel: 'Perfil · ONG Beneficiária',
-    badgeVariant: 'mint',
     title: 'Cadastro de ONG',
     subtitle: 'Cadastre sua organização beneficiária para acessar doações.',
     nameLabel: 'Nome da ONG',
@@ -43,9 +44,9 @@ const PROFILE_CONFIG = {
 
 const PASSWORD_CHECKLIST = [
   { key: 'length', label: '10 a 14 caracteres' },
-  { key: 'uppercase', label: 'Ao menos 1 letra maiúscula' },
-  { key: 'lowercase', label: 'Ao menos 1 letra minúscula' },
-  { key: 'specialChar', label: 'Ao menos 1 caractere especial (! @ # $ %)' },
+  { key: 'uppercase', label: '1 letra maiúscula' },
+  { key: 'lowercase', label: '1 letra minúscula' },
+  { key: 'specialChar', label: '1 caractere especial (! @ # $ %)' },
   { key: 'match', label: 'Senhas coincidem' },
 ];
 
@@ -150,26 +151,30 @@ function CadastroForm({ tipo }) {
     }
   };
 
+  const roleSwitcher = (
+    <nav className={styles.roleSwitchBar} aria-label="Alternar tipo de cadastro">
+      {PROFILE_TABS.map((tab) => {
+        const active = tab.tipo === tipo;
+        return (
+          <Link
+            key={tab.tipo}
+            to={tab.to}
+            aria-current={active ? 'page' : undefined}
+            className={`${styles.roleSwitchPill} ${active ? styles.roleSwitchPillActive : ''}`.trim()}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
   return (
-    <Card
-      variant="auth"
-      padding="lg"
-      headerBadge={<Badge variant={config.badgeVariant}>{config.badgeLabel}</Badge>}
+    <CadastroSplitShell
+      variant={tipo}
       title={config.title}
       subtitle={config.subtitle}
-      footer={
-        <div className={styles.footerLinks}>
-          <Link to="/cadastro" className={styles.switchLink}>
-            Trocar perfil de cadastro
-          </Link>
-          <span>
-            Já tem conta?{' '}
-            <Link to="/login" className={styles.brandLink}>
-              Entrar
-            </Link>
-          </span>
-        </div>
-      }
+      topRightAction={roleSwitcher}
     >
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className={styles.grid}>
@@ -277,7 +282,7 @@ function CadastroForm({ tipo }) {
         </div>
 
         <div className={styles.criteriaCard}>
-          <span className={styles.criteriaHeading}>Requisitos de segurança da senha</span>
+          <span className={styles.criteriaHeading}>Requisitos da senha</span>
           <ul className={styles.criteriaGrid} aria-label="Critérios da senha" aria-live="polite">
             {PASSWORD_CHECKLIST.map(({ key, label }) => {
               const met = Boolean(criteria[key]);
@@ -287,9 +292,9 @@ function CadastroForm({ tipo }) {
                   className={`${styles.criteriaItem} ${met ? styles.criteriaMet : ''}`.trim()}
                 >
                   {met ? (
-                    <Check size={15} aria-hidden="true" className={styles.checkIcon} />
+                    <Check size={14} aria-hidden="true" className={styles.checkIcon} />
                   ) : (
-                    <Circle size={13} aria-hidden="true" className={styles.pendingIcon} />
+                    <Circle size={12} aria-hidden="true" className={styles.pendingIcon} />
                   )}
                   <span>{label}</span>
                   <span className="sr-only">{met ? '(atendido)' : '(pendente)'}</span>
@@ -302,8 +307,17 @@ function CadastroForm({ tipo }) {
         <Button type="submit" variant="brand" size="lg" isLoading={isSubmitting} fullWidth>
           {isSubmitting ? 'Cadastrando...' : 'Criar conta'}
         </Button>
+
+        <div className={styles.divider} aria-hidden="true">
+          <span>ou</span>
+        </div>
+
+        <Link to="/cadastro" className={styles.backToProfiles}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Voltar para seleção de perfis</span>
+        </Link>
       </form>
-    </Card>
+    </CadastroSplitShell>
   );
 }
 

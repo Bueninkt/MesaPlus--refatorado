@@ -15,7 +15,7 @@ import { maskCNPJ, maskCPF, maskPhone } from '../../../utils/masks';
 import styles from './MeuPerfilPage.module.css';
 
 const SECTION_TITLE = {
-  usuario: 'Dados cadastrais de pessoa física',
+  usuario: 'Dados cadastrais do cidadão',
   ong: 'Dados de contato da organização',
   empresa: 'Dados cadastrais e endereço de retirada da empresa',
 };
@@ -71,19 +71,24 @@ export function MeuPerfilPage() {
 
   useEffect(() => {
     let active = true;
-    setProfile(null);
-    setLoadError('');
-    perfilService
-      .getProfile(role, userId)
-      .then((data) => {
+
+    async function loadProfile() {
+      try {
+        const data = await perfilService.getProfile(role, userId);
         if (!active) return;
+        setLoadError('');
         setProfile(data);
         setDraftFoto(data.foto || null);
         reset(toFormValues(data, role));
-      })
-      .catch((error) => {
-        if (active) setLoadError(normalizeError(error, 'Não foi possível carregar o perfil.').message);
-      });
+      } catch (error) {
+        if (active) {
+          setProfile(null);
+          setLoadError(normalizeError(error, 'Não foi possível carregar o perfil.').message);
+        }
+      }
+    }
+
+    loadProfile();
     return () => {
       active = false;
     };
@@ -147,7 +152,10 @@ export function MeuPerfilPage() {
     );
   }
 
-  if (!profile) {
+  const currentProfile =
+    profile && Number(profile.id) === Number(userId) && profile.tipo === role ? profile : null;
+
+  if (!currentProfile) {
     return (
       <div className={styles.centered}>
         <Spinner size="lg" label="Carregando perfil..." />

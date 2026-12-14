@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 26 422 350" fill="none" role="img" aria-label="Ilustração 3D de alimentos e verificação MesaPlus">
+  <defs>
+    <!-- Soft studio shadows -->
+    <filter id="shadowLg" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#0F524C" flood-opacity="0.18" />
+    </filter>
+    <filter id="shadowMd" x="-25%" y="-25%" width="160%" height="160%">
+      <feDropShadow dx="6" dy="12" stdDeviation="9" flood-color="#0F524C" flood-opacity="0.16" />
+    </filter>
+    <filter id="shadowSm" x="-30%" y="-30%" width="170%" height="170%">
+      <feDropShadow dx="4" dy="8" stdDeviation="6" flood-color="#1F2025" flood-opacity="0.14" />
+    </filter>
+
+    <!-- Ambient glow behind center composition -->
+    <radialGradient id="ambientGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="65%" stop-color="#E6F5F2" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#DCECFC" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Clay gradients -->
+    <radialGradient id="sphereMint" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#E2F7F2" />
+      <stop offset="48%" stop-color="#96C9BE" />
+      <stop offset="100%" stop-color="#519E8F" />
+    </radialGradient>
+
+    <radialGradient id="sphereSky" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#C7E3FC" />
+      <stop offset="100%" stop-color="#7EB4EC" />
+    </radialGradient>
+
+    <linearGradient id="clayCoral" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F7C7BA" />
+      <stop offset="52%" stop-color="#DF8C7B" />
+      <stop offset="100%" stop-color="#A84C3B" />
+    </linearGradient>
+
+    <linearGradient id="clayAmber" x1="10%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0A8" />
+      <stop offset="55%" stop-color="#F7CF2D" />
+      <stop offset="100%" stop-color="#D19A06" />
+    </linearGradient>
+
+    <linearGradient id="cardFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EDF4FB" />
+    </linearGradient>
+
+    <linearGradient id="cardExtrude" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBE0F4" />
+      <stop offset="100%" stop-color="#A7C5E3" />
+    </linearGradient>
+
+    <linearGradient id="screenInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6F5F2" />
+      <stop offset="100%" stop-color="#DCECFC" />
+    </linearGradient>
+
+    <linearGradient id="emeraldBadge" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#199488" />
+      <stop offset="55%" stop-color="#0F766E" />
+      <stop offset="100%" stop-color="#094D47" />
+    </linearGradient>
+
+    <radialGradient id="appleClay" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFA694" />
+      <stop offset="42%" stop-color="#DF5A44" />
+      <stop offset="100%" stop-color="#8E2B1E" />
+    </radialGradient>
+
+    <linearGradient id="leafClay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A9DED2" />
+      <stop offset="55%" stop-color="#229184" />
+      <stop offset="100%" stop-color="#0F5E57" />
+    </linearGradient>
+
+    <linearGradient id="breadClay" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFEBB3" />
+      <stop offset="55%" stop-color="#E7AC42" />
+      <stop offset="100%" stop-color="#B07219" />
+    </linearGradient>
+
+    <radialGradient id="nodeCoral" cx="32%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#FFB3A3" />
+      <stop offset="55%" stop-color="#D94E38" />
+      <stop offset="100%" stop-color="#7C3224" />
+    </radialGradient>
+
+    <linearGradient id="cursorFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E3EEF9" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft center aura -->
+  <ellipse cx="230" cy="198" rx="195" ry="158" fill="url(#ambientGlow)" />
+
+  <!-- Floating clay cone (top-center) -->
+  <g transform="translate(152 38) rotate(-14)" filter="url(#shadowSm)">
+    <path d="M24 2 L46 54 C36 60 12 60 2 54 Z" fill="url(#sphereSky)" />
+    <ellipse cx="24" cy="54" rx="22" ry="7" fill="#A6CEF4" />
+  </g>
+
+  <!-- Floating mint clay sphere (top-left) -->
+  <circle cx="96" cy="108" r="18" fill="url(#sphereMint)" filter="url(#shadowSm)" />
+  <ellipse cx="90" cy="101" rx="6" ry="3.5" transform="rotate(-25 90 101)" fill="#FFFFFF" fill-opacity="0.65" />
+
+  <!-- Floating coral clay arc / noodle (bottom-left) -->
+  <g filter="url(#shadowMd)">
+    <path
+      d="M46 218 C34 242, 46 268, 70 274"
+      stroke="url(#clayCoral)"
+      stroke-width="24"
+      stroke-linecap="round"
+    />
+    <path
+      d="M44 220 C36 238, 42 256, 56 265"
+      stroke="#FFFFFF"
+      stroke-opacity="0.32"
+      stroke-width="5"
+      stroke-linecap="round"
+    />
+  </g>
+
+  <!-- Floating warm amber capsule rod (bottom-right) -->
+  <g transform="translate(262 292) rotate(-14)" filter="url(#shadowSm)">
+    <rect x="0" y="0" width="94" height="22" rx="11" fill="url(#clayAmber)" />
+    <rect x="10" y="4" width="64" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.48" />
+  </g>
+
+  <!-- Floating sky sphere (bottom-left corner) -->
+  <circle cx="88" cy="322" r="21" fill="url(#sphereSky)" filter="url(#shadowSm)" />
+  <ellipse cx="81" cy="314" rx="7" ry="4" transform="rotate(-25 81 314)" fill="#FFFFFF" fill-opacity="0.72" />
+
+  <!-- Main Tilted 3D App Frame (Left-Center) -->
+  <g transform="translate(106 96) rotate(-11)" filter="url(#shadowLg)">
+    <!-- 3D Extruded Depth Edge -->
+    <rect x="7" y="10" width="194" height="226" rx="30" fill="url(#cardExtrude)" />
+    <!-- Main Porcelain Front Face -->
+    <rect x="0" y="0" width="194" height="226" rx="30" fill="url(#cardFace)" stroke="#FFFFFF" stroke-width="2" />
+    <!-- Inner Screen -->
+    <rect x="16" y="18" width="162" height="190" rx="22" fill="url(#screenInner)" />
+
+    <!-- Tactile 3D Food Composition inside Screen -->
+    <!-- Soft plate / tray -->
+    <ellipse cx="97" cy="146" rx="56" ry="18" fill="#FFFFFF" fill-opacity="0.78" />
+
+    <!-- 3D Golden Artisan Bread Loaf -->
+    <g transform="translate(88 94) rotate(8)" filter="url(#shadowSm)">
+      <ellipse cx="26" cy="24" rx="30" ry="19" fill="url(#breadClay)" />
+      <path d="M12 16 Q20 11 27 17" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round" />
+      <path d="M26 14 Q34 9 41 16" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round" />
+    </g>
+
+    <!-- 3D Glossy Clay Apple -->
+    <g transform="translate(52 82)" filter="url(#shadowMd)">
+      <!-- Leaf -->
+      <path d="M36 16 C38 2, 54 0, 58 10 C49 18, 39 18, 36 16 Z" fill="url(#leafClay)" />
+      <!-- Stem -->
+      <path d="M34 18 Q33 8 37 4" stroke="#7C3224" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Apple Body -->
+      <path
+        d="M34 17 C20 13, 6 24, 8 44 C10 64, 24 72, 34 68 C44 72, 58 64, 60 44 C62 24, 48 13, 34 17 Z"
+        fill="url(#appleClay)"
+      />
+      <!-- Specular Gloss -->
+      <ellipse cx="22" cy="31" rx="6" ry="10" transform="rotate(-18 22 31)" fill="#FFFFFF" fill-opacity="0.38" />
+    </g>
+
+    <!-- Craftwork-style Vector Bounding Box Overlay -->
+    <rect
+      x="28"
+      y="34"
+      width="138"
+      height="156"
+      rx="16"
+      stroke="#0F766E"
+      stroke-width="2.5"
+      stroke-opacity="0.75"
+      fill="none"
+    />
+    <!-- 4 Tactile 3D Corner Nodes -->
+    <circle cx="28" cy="34" r="6.5" fill="url(#nodeCoral)" />
+    <circle cx="166" cy="34" r="6.5" fill="url(#nodeCoral)" />
+    <circle cx="28" cy="190" r="6.5" fill="url(#nodeCoral)" />
+    <circle cx="166" cy="190" r="6.5" fill="url(#nodeCoral)" />
+  </g>
+
+  <!-- Floating Emerald Verified Check Badge (Center overlapping) -->
+  <g transform="translate(220 144) rotate(-6)" filter="url(#shadowLg)">
+    <rect x="4" y="6" width="84" height="84" rx="24" fill="#094540" />
+    <rect x="0" y="0" width="84" height="84" rx="24" fill="url(#emeraldBadge)" stroke="#62C7B7" stroke-width="1.5" />
+    <path
+      d="M25 43 L37 55 L60 30"
+      stroke="#FFFFFF"
+      stroke-width="7.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <!-- Floating 3D Checklist Card (Top-Right) -->
+  <g transform="translate(262 66) rotate(9)" filter="url(#shadowLg)">
+    <rect x="6" y="7" width="142" height="106" rx="24" fill="url(#cardExtrude)" />
+    <rect x="0" y="0" width="142" height="106" rx="24" fill="url(#cardFace)" stroke="#FFFFFF" stroke-width="2" />
+    <!-- 3 Tactile Pill Bars -->
+    <rect x="20" y="22" width="102" height="14" rx="7" fill="#0F766E" fill-opacity="0.88" />
+    <rect x="20" y="46" width="84" height="14" rx="7" fill="#96C9BE" fill-opacity="0.72" />
+    <rect x="20" y="70" width="96" height="14" rx="7" fill="#DCECFC" />
+  </g>
+
+  <!-- Floating Mint Sphere Right -->
+  <circle cx="384" cy="238" r="23" fill="url(#sphereMint)" filter="url(#shadowMd)" />
+  <ellipse cx="376" cy="229" rx="7" ry="4" transform="rotate(-25 376 229)" fill="#FFFFFF" fill-opacity="0.65" />
+
+  <!-- Tactile 3D White Pointer Cursor (Bottom-Center) -->
+  <g transform="translate(178 248) rotate(-14)" filter="url(#shadowMd)">
+    <path
+      d="M20 4 L40 52 L27 47 L19 60 L12 56 L20 43 L6 42 Z"
+      fill="#B8D2EA"
+      transform="translate(3 4)"
+    />
+    <path
+      d="M20 4 L40 52 L27 47 L19 60 L12 56 L20 43 L6 42 Z"
+      fill="url(#cursorFace)"
+      stroke="#FFFFFF"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

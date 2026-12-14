@@ -1,23 +1,8 @@
 import { Calendar, Clock, Edit3, Package, Scale, Store, Trash2 } from 'lucide-react';
 import { formatDateBR, formatPeso, formatStatus } from '../../../utils/formatters';
 import { Badge, Button, SafeImage } from '../../ui';
+import { getAlimentoStatusVariant } from './alimentoStatusVariant';
 import styles from './AlimentoCard.module.css';
-
-export function getAlimentoStatusVariant(status) {
-  switch (status) {
-    case 'disponivel':
-      return 'disponivel';
-    case 'esgotado':
-      return 'esgotado';
-    case 'vencido':
-      return 'vencido';
-    case 'reservado':
-      return 'reservado';
-    case 'inativo':
-    default:
-      return 'neutral';
-  }
-}
 
 export function AlimentoCard({
   alimento,

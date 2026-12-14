@@ -1,8 +1,7 @@
-﻿# Status do Projeto — MesaPlus v2
+# Status do Projeto — MesaPlus v2
 
 ## Fase Atual
-- **Fase 08 — Perfil Unificado e Sobre Nós** (100% concluída)
-- **Pronto para iniciar:** Fase 09 — Design System e Responsividade (`09-design-system-responsividade.md`)
+- **Fase 10 — QA, Preparação para API e Deploy na Vercel (100% concluída)** — **Front-end MesaPlus v2 finalizado e pronto para deploy na Vercel e integração com Render + TiDB Cloud (MySQL) + Cloudinary**
 
 ## Concluído
 - [x] Projeto criado fora do OneDrive (`C:\projetos\mesaplus-v2`) com React + Vite + React Router + Lucide
@@ -52,12 +51,22 @@
 - [x] `src/pages/app/MeuPerfilPage/` (perfil unificado para `usuario`, `empresa` e `ong`, `ImageUpload`/`mediaService`, sincronização via `AuthContext.updateUser` e atalho para `/recuperar-senha`)
 - [x] `src/pages/app/SobreNosPage/` (página autenticada reutilizando `SobreNosContent`)
 - [x] Integração final de `/app/perfil` e `/app/sobre-nos` em `src/router.jsx`; avatar da sessão exibido na `AppNavbar`
+- [x] `src/styles/tokens.css`, `reset.css` e `global.css` implementados com a estética Bevel Light + Esmeralda MesaPlus (100% CSS Modules, sem Tailwind) e `WebGLBackground` interativo com o cursor
+- [x] Marca oficial `src/assets/images/logomesaplus-light.svg` aplicada em todos os layouts e no palco da Hero, com higiene de assets residuais concluída
+- [x] Primitivos UI (`src/components/ui/`), `Carousel`, `SafeImage` (fallback SVG local) e toasts (`sonner`) refinados com acessibilidade WCAG AA
+- [x] Landing Page completa (9 seções + `HeroDeviceStage` interativo + marquee + accordion) e `SobreNosContent` (`public` e `app`) estilizados
+- [x] Layouts (`PublicLayout`, `AuthLayout`, `AppLayout`/`AppNavbar`), telas de autenticação (split-card Bevel com ilustração 3D e padronização de rótulos para `Cidadão`) e todas as páginas autenticadas dos 3 perfis responsivas (`375px` a `1440px`) e sem regressão funcional
+- [x] Auditoria completa de `src/services/httpClient.js` (timeout tolerante a *cold start* do Render, tratamento `FormData`/`204`/`401`/`TIMEOUT`/`NETWORK_ERROR`) e paridade dos 8 adaptadores em `src/services/adapters/http/*`
+- [x] Auditoria estática de imports *case-sensitive* (Linux/Vercel), limpeza de logs/código morto e revisão de `package.json`, `.env.example`, `vercel.json`, `vite.config.js` e `eslint.config.js`
+- [x] QA E2E validado nos 3 perfis (`empresa`, `ong`, `usuario`), fluxos públicos/auth e responsividade sem erros de console ou build
+- [x] Documentação de handoff `docs/CONTRATO_API.md` (endpoints, DDL MySQL/TiDB Cloud, transações de estoque, CORS e upload Cloudinary via back-end) e guia `docs/DEPLOY_VERCEL.md` (deploy inicial + virada `VITE_USE_MOCKS=false`)
 
 ## Próximos Passos
-- [ ] Iniciar a **Fase 09 — Design System e Responsividade** (`docs/planos/09-design-system-responsividade.md`): paleta, tipografia e tokens em `src/styles/tokens.css`, refino de `src/components/ui/`, responsividade, acessibilidade e higiene de assets.
+- [ ] Publicar o front-end na Vercel seguindo `docs/DEPLOY_VERCEL.md` (modo mock inicial) e iniciar o desenvolvimento do back-end Node.js (Render) + MySQL (TiDB Cloud) + Cloudinary a partir de `docs/CONTRATO_API.md` para executar a virada `VITE_USE_MOCKS=false`.
 
 ## Última Entrega
-- Implementados `perfilSchemas.js` e `perfilService` (mock + HTTP, unicidade de e-mail por perfil, sem tráfego de senha). Placeholders substituídos por `MeuPerfilPage` (blocos por role, foto via `mediaService`, `updateUser` imediato com persistência após F5, atalho para `/recuperar-senha` direto na etapa de nova senha) e `SobreNosPage`. Build verde e QA no navegador nos 3 perfis aprovado.
+- Fechamento técnico da v2 do front-end com endurecimento de `src/services/httpClient.js` (suporte a *cold start* do Render via `VITE_API_TIMEOUT_MS=60000`), paridade auditada em todos os `adapters/http/*`, checagem *case-sensitive* e limpeza de ESLint (0 erros / 0 warnings), code splitting no Vite 8 (build sem avisos de chunk), validação de `vercel.json`/`.env.example`, QA E2E aprovado nos 3 perfis (`npm run preview`) e geração de `docs/CONTRATO_API.md` e `docs/DEPLOY_VERCEL.md`.
 
 ## Pendências e Alertas
-- Design System, responsividade e higiene de assets: Fase 09. Auditoria de `adapters/http/*`, QA E2E e deploy na Vercel: Fase 10.
+- Lembrete operacional: ao virar para produção real (`VITE_USE_MOCKS=false`), garantir seed inicial das tabelas `tbl_categorias` e `tbl_tipos_peso` no TiDB Cloud e CORS liberado para o domínio final da Vercel no Render.
+- Caso o navegador de teste possua estado antigo em `mesaplus_v2_db_v1`, acionar `resetMockDb()` para carregar as novas URLs de mídia e datas de validade do `seedData.js`.
