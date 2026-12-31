@@ -18,4 +18,3 @@ export { Pagination } from './Pagination/Pagination';
 export { EmptyState } from './EmptyState/EmptyState';
 export { ImageUpload } from './ImageUpload/ImageUpload';
 export { SafeImage } from './SafeImage/SafeImage';
-export { WebGLBackground } from './WebGLBackground/WebGLBackground';

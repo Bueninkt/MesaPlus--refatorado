@@ -374,7 +374,7 @@ export function SobreNosSecurityBanner({ variant = 'public' }) {
 }
 
 /**
- * Bloco institucional reutilizável (Landing e SobreNosPage autenticada).
+ * Bloco institucional da Landing Page pública.
  * Expõe as âncoras #sobre-nos, #problema, #proximos-passos e #beneficios.
  */
 export function SobreNosContent({ variant = 'public' }) {

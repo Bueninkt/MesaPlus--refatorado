@@ -1,10 +1,8 @@
 .wrapper {
-  position: relative;
-  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: transparent;
+  background-color: var(--color-bg-base);
 }
 
 .header {
@@ -241,9 +239,7 @@
 
 /* ---------------- Footer Limpo Estilo Bevel ---------------- */
 .footer {
-  background-color: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: var(--color-bg-base);
   border-top: 1px solid rgba(31, 32, 37, 0.06);
   margin-top: auto;
 }

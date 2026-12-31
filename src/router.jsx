@@ -10,7 +10,6 @@ import { FavoritosPage } from './pages/app/FavoritosPage/FavoritosPage';
 import { MeuPerfilPage } from './pages/app/MeuPerfilPage/MeuPerfilPage';
 import { MeusAlimentosEmpresaPage } from './pages/app/MeusAlimentosEmpresaPage/MeusAlimentosEmpresaPage';
 import { MeusPedidosPage } from './pages/app/MeusPedidosPage/MeusPedidosPage';
-import { SobreNosPage } from './pages/app/SobreNosPage/SobreNosPage';
 import { CadastroPage } from './pages/auth/CadastroPage/CadastroPage';
 import { HudCadastrosPage } from './pages/auth/HudCadastrosPage/HudCadastrosPage';
 import { LoginPage } from './pages/auth/LoginPage/LoginPage';
@@ -46,7 +45,6 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { path: '/app/sobre-nos', element: <SobreNosPage /> },
           { path: '/app/perfil', element: <MeuPerfilPage /> },
           {
             element: <ProtectedRoute allowedRoles={['ong', 'usuario']} />,

@@ -165,10 +165,10 @@ export function LandingPage() {
               {isAuthenticated ? 'Acessar Meu Painel' : 'Explorar Catálogo'}
             </Link>
             <Link
-              to={isAuthenticated ? '/app/sobre-nos' : '/cadastro/empresa'}
+              to={isAuthenticated ? '/app/perfil' : '/cadastro/empresa'}
               className={styles.secondaryCta}
             >
-              Sou Empresa Doadora
+              {isAuthenticated ? 'Meu Perfil' : 'Sou Empresa Doadora'}
             </Link>
           </div>
 
@@ -402,8 +402,8 @@ export function LandingPage() {
               <Link to={primaryAppRoute} className={styles.finalPrimaryCta}>
                 {isAuthenticated ? 'Abrir Meu Painel' : 'Criar Conta Gratuita'}
               </Link>
-              <Link to={isAuthenticated ? '/app/sobre-nos' : '/login'} className={styles.finalSecondaryCta}>
-                {isAuthenticated ? 'Conhecer Nossa Missão' : 'Entrar na Minha Conta'}
+              <Link to={isAuthenticated ? '/app/perfil' : '/login'} className={styles.finalSecondaryCta}>
+                {isAuthenticated ? 'Meu Perfil' : 'Entrar na Minha Conta'}
               </Link>
             </div>
           </div>

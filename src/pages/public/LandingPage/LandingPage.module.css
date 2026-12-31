@@ -19,7 +19,7 @@
 
 /* ---------------- Seção 1: Hero Centralizado Bevel ---------------- */
 .heroSection {
-  background: transparent;
+  background: var(--gradient-hero-aura);
   padding: 3.5rem 1.25rem 5rem;
   overflow: hidden;
 }
@@ -228,8 +228,7 @@
 /* ---------------- Seção 3: Os 3 Perfis Unificados ---------------- */
 .rolesSection {
   padding: 4rem 0;
-  background-color: rgba(245, 248, 252, 0.56);
-  backdrop-filter: blur(6px);
+  background-color: rgba(245, 248, 252, 0.7);
   border-top: 1px solid rgba(31, 32, 37, 0.04);
   border-bottom: 1px solid rgba(31, 32, 37, 0.04);
 }
@@ -387,8 +386,7 @@
 /* ---------------- Seção 6: Como Funciona & Accordion ---------------- */
 .howSection {
   padding: 6rem 1.25rem;
-  background-color: rgba(255, 255, 255, 0.54);
-  backdrop-filter: blur(6px);
+  background-color: var(--color-bg-base);
 }
 
 @media (min-width: 640px) {
@@ -462,9 +460,8 @@
 
 .accordionItem {
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(31, 32, 37, 0.07);
-  box-shadow: var(--shadow-xs);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid rgba(31, 32, 37, 0.06);
   overflow: hidden;
 }
 
@@ -591,8 +588,7 @@
 /* ---------------- Seção 8: Depoimentos da Comunidade ---------------- */
 .voicesSection {
   padding: 5rem 0;
-  background-color: rgba(245, 248, 252, 0.58);
-  backdrop-filter: blur(6px);
+  background-color: rgba(245, 248, 252, 0.8);
   border-top: 1px solid rgba(31, 32, 37, 0.04);
 }
 
@@ -683,7 +679,7 @@
 /* ---------------- Seção 9: CTA Final Editorial ---------------- */
 .finalCtaSection {
   padding: 6rem 1.25rem;
-  background-color: transparent;
+  background-color: var(--color-bg-base);
 }
 
 @media (min-width: 640px) {

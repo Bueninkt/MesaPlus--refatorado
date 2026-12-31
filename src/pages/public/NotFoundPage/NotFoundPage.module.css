@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 4rem 1.25rem;
-  background: transparent;
+  background: var(--gradient-hero-aura);
 }
 
 .card {

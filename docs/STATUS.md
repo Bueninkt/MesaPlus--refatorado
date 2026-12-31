@@ -51,7 +51,7 @@
 - [x] `src/pages/app/MeuPerfilPage/` (perfil unificado para `usuario`, `empresa` e `ong`, `ImageUpload`/`mediaService`, sincronização via `AuthContext.updateUser` e atalho para `/recuperar-senha`)
 - [x] `src/pages/app/SobreNosPage/` (página autenticada reutilizando `SobreNosContent`)
 - [x] Integração final de `/app/perfil` e `/app/sobre-nos` em `src/router.jsx`; avatar da sessão exibido na `AppNavbar`
-- [x] `src/styles/tokens.css`, `reset.css` e `global.css` implementados com a estética Bevel Light + Esmeralda MesaPlus (100% CSS Modules, sem Tailwind) e `WebGLBackground` interativo com o cursor
+- [x] `src/styles/tokens.css`, `reset.css` e `global.css` implementados com a estética Bevel Light + Esmeralda MesaPlus (100% CSS Modules, sem Tailwind)
 - [x] Marca oficial `src/assets/images/logomesaplus-light.svg` aplicada em todos os layouts e no palco da Hero, com higiene de assets residuais concluída
 - [x] Primitivos UI (`src/components/ui/`), `Carousel`, `SafeImage` (fallback SVG local) e toasts (`sonner`) refinados com acessibilidade WCAG AA
 - [x] Landing Page completa (9 seções + `HeroDeviceStage` interativo + marquee + accordion) e `SobreNosContent` (`public` e `app`) estilizados

@@ -21,7 +21,6 @@ const BENEFICIARIO_NAV_ITEMS = [
   { label: 'Catálogo', to: '/app/catalogo' },
   { label: 'Meus Pedidos', to: '/app/pedidos' },
   { label: 'Favoritos', to: '/app/favoritos' },
-  { label: 'Sobre Nós', to: '/app/sobre-nos' },
   { label: 'Meu Perfil', to: '/app/perfil' },
 ];
 
@@ -29,7 +28,6 @@ export const NAV_ITEMS_BY_ROLE = {
   empresa: [
     { label: 'Meus Alimentos', to: '/app/empresa/alimentos' },
     { label: 'Cadastrar Alimento', to: '/app/empresa/alimentos/novo' },
-    { label: 'Sobre Nós', to: '/app/sobre-nos' },
     { label: 'Meu Perfil', to: '/app/perfil' },
   ],
   ong: BENEFICIARIO_NAV_ITEMS,
