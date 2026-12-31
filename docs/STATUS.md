@@ -60,11 +60,13 @@
 - [x] Auditoria estática de imports *case-sensitive* (Linux/Vercel), limpeza de logs/código morto e revisão de `package.json`, `.env.example`, `vercel.json`, `vite.config.js` e `eslint.config.js`
 - [x] QA E2E validado nos 3 perfis (`empresa`, `ong`, `usuario`), fluxos públicos/auth e responsividade sem erros de console ou build
 - [x] Documentação de handoff `docs/CONTRATO_API.md` (endpoints, DDL MySQL/TiDB Cloud, transações de estoque, CORS e upload Cloudinary via back-end) e guia `docs/DEPLOY_VERCEL.md` (deploy inicial + virada `VITE_USE_MOCKS=false`)
+- [x] Deploy inicial em produção na Vercel concluído (`https://mesaplus-refatorado.vercel.app`, projeto `mesaplus-refatorado`, modo mock com `VITE_USE_MOCKS=true`)
 
 ## Próximos Passos
-- [ ] Publicar o front-end na Vercel seguindo `docs/DEPLOY_VERCEL.md` (modo mock inicial) e iniciar o desenvolvimento do back-end Node.js (Render) + MySQL (TiDB Cloud) + Cloudinary a partir de `docs/CONTRATO_API.md` para executar a virada `VITE_USE_MOCKS=false`.
+- [ ] Desenvolver o back-end Node.js (Render) + MySQL (TiDB Cloud) + Cloudinary a partir de `docs/CONTRATO_API.md` e executar a virada `VITE_USE_MOCKS=false` na Vercel seguindo `docs/DEPLOY_VERCEL.md`.
 
 ## Última Entrega
+- Deploy em produção na Vercel (`https://mesaplus-refatorado.vercel.app`, deployment `dpl_8hjmmAJBf6258JBgWUGJjPddGvTf`, status `READY`) vinculado ao repositório `Bueninkt/MesaPlus--refatorado` (`main`), com variáveis do modo mock configuradas e rewrite SPA + headers de segurança validados (`200 OK` em `/` e `/cadastro/empresa`).
 - Fechamento técnico da v2 do front-end com endurecimento de `src/services/httpClient.js` (suporte a *cold start* do Render via `VITE_API_TIMEOUT_MS=60000`), paridade auditada em todos os `adapters/http/*`, checagem *case-sensitive* e limpeza de ESLint (0 erros / 0 warnings), code splitting no Vite 8 (build sem avisos de chunk), validação de `vercel.json`/`.env.example`, QA E2E aprovado nos 3 perfis (`npm run preview`) e geração de `docs/CONTRATO_API.md` e `docs/DEPLOY_VERCEL.md`.
 
 ## Pendências e Alertas
